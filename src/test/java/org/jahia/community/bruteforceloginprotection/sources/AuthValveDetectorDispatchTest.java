@@ -184,4 +184,70 @@ public class AuthValveDetectorDispatchTest {
         assertThat(captor.getValue().getSourceName()).isEqualTo("api-token-valve");
         assertThat(captor.getValue().getUsername()).isNull();
     }
+
+    // -------------------------------------------------------------------------------------------
+    // ignorePaths scope: header credentials on a listed path are exempt, form logins are counted
+    // -------------------------------------------------------------------------------------------
+
+    private static final String STORE_TOKEN = "modules-repository.moduleList.json";
+
+    private void useIgnorePaths(String... entries) {
+        when(settingsService.getGlobalSettings()).thenReturn(GlobalSettings.builder()
+                .activated(true)
+                .whitelistIps("")
+                .ignorePatterns(Collections.emptyList())
+                .ignorePaths(java.util.Arrays.asList(entries))
+                .build());
+    }
+
+    private void bindBuiltInDetectors() {
+        valve.bindDetector(new FormLoginFailureDetector());
+        valve.bindDetector(new BasicAuthFailureDetector());
+        valve.bindDetector(new ApiTokenAuthFailureDetector());
+        valve.bindDetector(new JahiaTokenAuthFailureDetector());
+    }
+
+    @Test
+    public void formLoginIsCountedOnEveryPath() throws PipelineException {
+        useIgnorePaths(STORE_TOKEN);
+        bindBuiltInDetectors();
+        when(request.getRequestURI()).thenReturn("/modules/graphql/" + STORE_TOKEN);
+        when(request.getAttribute(LoginEngineAuthValveImpl.VALVE_RESULT))
+                .thenReturn(LoginEngineAuthValveImpl.BAD_PASSWORD);
+        when(request.getParameter("username")).thenReturn("alice");
+
+        valve.invoke(authContext, valveContext);
+
+        ArgumentCaptor<org.jahia.community.bruteforceloginprotection.spi.FailureEvent> captor =
+                ArgumentCaptor.forClass(org.jahia.community.bruteforceloginprotection.spi.FailureEvent.class);
+        verify(failureRecorder, org.mockito.Mockito.times(1)).recordEvent(captor.capture());
+        assertThat(captor.getValue().getSourceName()).isEqualTo("login");
+        assertThat(captor.getValue().getRequestPath()).isEqualTo("/modules/graphql/" + STORE_TOKEN);
+    }
+
+    @Test
+    public void headerCredentialOnAListedPathIsNotCounted() throws PipelineException {
+        useIgnorePaths(STORE_TOKEN);
+        bindBuiltInDetectors();
+        when(request.getRequestURI()).thenReturn("/en/sites/store/contents/" + STORE_TOKEN);
+        lenient().when(request.getHeader("Authorization"))
+                .thenReturn("Basic " + Base64.getEncoder().encodeToString("store:stale".getBytes()));
+
+        valve.invoke(authContext, valveContext);
+
+        verify(failureRecorder, org.mockito.Mockito.never()).recordEvent(any());
+    }
+
+    @Test
+    public void headerCredentialOnAnUnlistedPathIsCounted() throws PipelineException {
+        useIgnorePaths(STORE_TOKEN);
+        bindBuiltInDetectors();
+        when(request.getRequestURI()).thenReturn("/modules/graphql");
+        when(request.getHeader("Authorization"))
+                .thenReturn("Basic " + Base64.getEncoder().encodeToString("store:stale".getBytes()));
+
+        valve.invoke(authContext, valveContext);
+
+        verify(failureRecorder, org.mockito.Mockito.times(1)).recordEvent(any());
+    }
 }

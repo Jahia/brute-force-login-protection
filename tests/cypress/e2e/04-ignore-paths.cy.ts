@@ -149,6 +149,37 @@ describe('Brute Force Login Protection — ignore paths', () => {
             })
     })
 
+    it('counts form logins on every path, listed paths included', () => {
+        cy.login()
+        cy.apollo({ mutation: flush })
+        activate([apiPath], 5, 15)
+
+        cy.logout()
+        cy.clearCookies()
+
+        // Two bad form logins sent to the listed path: below maxRetry, so no ban, but both count.
+        for (let i = 0; i < 2; i++) {
+            cy.request({
+                method: 'POST',
+                url: apiPath,
+                form: true,
+                body: { doLogin: 'true', restMode: 'true', username: 'root', password: 'bad_password' },
+                followRedirect: false,
+                failOnStatusCode: false,
+            })
+        }
+
+        cy.login()
+
+        cy.apollo({ query: getTrackedWindows })
+            .its('data.bruteForceLoginProtection.trackedWindows')
+            .should((windows: Array<{ jail: string; failuresInWindow: number }>) => {
+                const login = windows.find((w) => w.jail === 'login')
+                expect(login, 'a window for the login jail must exist').to.exist
+                expect(login.failuresInWindow, 'both form logins counted').to.be.at.least(2)
+            })
+    })
+
     it('still ENFORCES bans while ignorePaths is configured (enforcement is independent of detection)', () => {
         cy.login()
         cy.apollo({ mutation: flush })

@@ -76,6 +76,8 @@ never attempted a protected login.
 `ignore_paths` fixes this. It is a comma-separated list of **literal URI substrings** (case-sensitive,
 **not** regex). If `request.getRequestURI()` contains any entry, the request is exempt from failure
 detection. Ban *enforcement* is unaffected — an already-banned IP is still blocked on every path.
+The exemption covers credentials sent in a request header (HTTP Basic, APIToken, `jahiatoken`). A form
+or SSO login is counted on every path, whether or not its URI matches an entry.
 
 Substring (rather than prefix) matching is deliberate: the same Jahia resource is reachable both as a
 vanity URL and as an internal `/cms/render/...` path that share a distinctive tail, so a single entry

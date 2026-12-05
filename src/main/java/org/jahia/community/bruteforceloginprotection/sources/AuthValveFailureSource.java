@@ -155,9 +155,12 @@ public final class AuthValveFailureSource extends BaseAuthValve implements Failu
         // A request to a non-login endpoint that merely carries a stale or misconfigured credential
         // header (e.g. a broken client polling a public content URL with a wrong Authorization
         // header) is not a login attempt and must not accrue failures. Operators list URI substrings
-        // in ignorePaths to exempt such traffic. Only failure DETECTION is skipped here — the ban
-        // enforcement above (banned-IP short-circuit + blocklist) still applies on every path.
+        // in ignorePaths to exempt such traffic. A request that went through a login valve is a
+        // login attempt wherever it was sent, so it is always evaluated. Only failure DETECTION is
+        // skipped here — the ban enforcement above (banned-IP short-circuit + blocklist) still
+        // applies on every path.
         if (settingsService != null
+                && !hasLoginResult(request)
                 && matchesIgnoredPath(requestUri, settingsService.getGlobalSettings().getIgnorePaths())) {
             return;
         }
@@ -204,6 +207,11 @@ public final class AuthValveFailureSource extends BaseAuthValve implements Failu
         } catch (Exception e) {
             LOGGER.warn("BFLP: failure recorder threw: {}", e.getMessage());
         }
+    }
+
+    /** True when a login valve (form login or SSO) recorded a result for this request. */
+    private static boolean hasLoginResult(HttpServletRequest request) {
+        return request.getAttribute(LoginEngineAuthValveImpl.VALVE_RESULT) != null;
     }
 
     private static boolean isAuthenticated(AuthValveContext authContext) {
