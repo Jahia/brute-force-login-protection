@@ -20,6 +20,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,6 +32,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -391,6 +396,72 @@ public class BruteForceTrackerTest {
         verify(actionPriority20, times(1)).onBan(any(BanContext.class));
         verify(actionPriority0, times(1)).onBan(any(BanContext.class));
         verify(actionPriority10, times(1)).onBan(any(BanContext.class));
+    }
+
+    // -------------------------------------------------------------------------------------------
+    // Ban and unban return to the caller while ban actions are still running.
+    // -------------------------------------------------------------------------------------------
+
+    private static BanAction slowAction(CountDownLatch started, CountDownLatch release) {
+        BanAction slow = mock(BanAction.class);
+        when(slow.priority()).thenReturn(1);
+        when(slow.getName()).thenReturn("slow");
+        doAnswer(inv -> {
+            started.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return null;
+        }).when(slow).onBan(any(BanContext.class));
+        doAnswer(inv -> {
+            started.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return null;
+        }).when(slow).onUnban(any(BanContext.class));
+        return slow;
+    }
+
+    @Test
+    public void banIsStoredWithoutWaitingForSlowActions() throws Exception {
+        when(settingsService.getGlobalSettings()).thenReturn(activeSettings());
+        when(settingsService.getJail("login")).thenReturn(loginJail(1, 60L, 60L));
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        tracker.addBanAction(slowAction(started, release));
+        tracker.activate();
+        ExecutorService caller = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> call = caller.submit(() -> tracker.recordEvent(failureFor("10.0.0.70")));
+            call.get(2, TimeUnit.SECONDS);
+
+            assertThat(bansStore).containsKey("10.0.0.70");
+            assertThat(started.await(5, TimeUnit.SECONDS)).as("ban actions still run").isTrue();
+        } finally {
+            release.countDown();
+            caller.shutdownNow();
+            tracker.deactivate();
+        }
+    }
+
+    @Test
+    public void unbanReturnsWithoutWaitingForSlowActions() throws Exception {
+        when(settingsService.getGlobalSettings()).thenReturn(activeSettings());
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        long now = System.currentTimeMillis();
+        bansStore.put("10.0.0.71", new BannedIp("10.0.0.71", "login", "src", now, now + 60_000L, 1, "reason"));
+        tracker.addBanAction(slowAction(started, release));
+        tracker.activate();
+        ExecutorService caller = Executors.newSingleThreadExecutor();
+        try {
+            Future<Boolean> call = caller.submit(() -> tracker.unbanIp("10.0.0.71"));
+            assertThat(call.get(2, TimeUnit.SECONDS)).isTrue();
+
+            assertThat(bansStore).doesNotContainKey("10.0.0.71");
+            assertThat(started.await(5, TimeUnit.SECONDS)).as("unban actions still run").isTrue();
+        } finally {
+            release.countDown();
+            caller.shutdownNow();
+            tracker.deactivate();
+        }
     }
 
     // -------------------------------------------------------------------------------------------

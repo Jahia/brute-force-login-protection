@@ -168,6 +168,14 @@ and falls back to the raw socket address.
 
 Configure Jahia's mail server settings to receive notification emails.
 
+### Notification delivery
+
+Ban and unban actions run on a background worker, so the request that triggers a ban returns
+without waiting for the email or the webhook. Each node sends at most 30 ban emails and 30 webhook
+calls per hour. The email is also limited to one per IP per hour. Bans past that limit are still
+enforced and written to the audit log, and the node logs one warning per hour when it skips a
+notification.
+
 ## Extending — adding a new auth-failure detector
 
 The auth pipeline valve dispatches every authenticated request through an ordered

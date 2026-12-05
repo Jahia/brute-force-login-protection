@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.jahia.community.bruteforceloginprotection.BruteForceLoginProtectionConstants.MAP_NOTIFICATION_MARKERS;
+import static org.jahia.community.bruteforceloginprotection.BruteForceLoginProtectionConstants.MAX_NOTIFICATIONS_PER_WINDOW;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -139,6 +140,21 @@ public class EmailBanActionOnBanTest {
         action.onBan(banContext("3.3.3.2"));
 
         verify(mailService, times(2)).sendMessage(anyString(), anyString(), any(), any(), anyString(), anyString());
+    }
+
+    @Test
+    public void banEmailsPerHourStayWithinTheNodeLimit() {
+        when(settingsService.getGlobalSettings()).thenReturn(GlobalSettings.builder()
+                .emailEnabled(true)
+                .emailRecipient("admin@example.com")
+                .build());
+        int limit = MAX_NOTIFICATIONS_PER_WINDOW;
+
+        for (int i = 0; i < limit + 10; i++) {
+            action.onBan(banContext("198.51.100." + i));
+        }
+
+        verify(mailService, times(limit)).sendMessage(anyString(), anyString(), any(), any(), anyString(), anyString());
     }
 
     // -------------------------------------------------------------------------------------------
