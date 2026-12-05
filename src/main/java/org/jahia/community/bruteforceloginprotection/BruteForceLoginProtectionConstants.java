@@ -53,6 +53,8 @@ public final class BruteForceLoginProtectionConstants {
     public static final double DEFAULT_RECIDIVE_FACTOR = 2.0;
     public static final int DEFAULT_AUDIT_LOG_MAX = 1000;
     public static final int NOTIFICATION_THROTTLE_SECONDS = 3600;
+    // Per node and per channel (email, webhook), within one NOTIFICATION_THROTTLE_SECONDS window.
+    public static final int MAX_NOTIFICATIONS_PER_WINDOW = 30;
     public static final String DEFAULT_WHITELIST = "127.0.0.1/32,::1/128";
 
     // Blocklist (static CIDR list + dynamic Tor exit-address list)

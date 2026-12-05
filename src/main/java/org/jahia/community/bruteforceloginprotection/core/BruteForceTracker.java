@@ -66,10 +66,19 @@ public class BruteForceTracker implements FailureRecorder {
     // counting: a username this long is simply never exempted. No real account name comes close.
     private static final int MAX_IGNORE_MATCH_USERNAME_LENGTH = 256;
 
+    // Ban actions (log, email, webhook) run on one worker in submission order, so the request
+    // thread that issued the ban or unban returns at once. The queue is bounded; on overflow the
+    // actions of that event are skipped, the ban itself is already stored and audited.
+    private static final int BAN_ACTION_QUEUE_CAPACITY = 256;
+    private static final long BAN_ACTION_SHUTDOWN_AWAIT_SEC = 5L;
+    private static final long BAN_ACTION_DROP_WARN_THROTTLE_MS = 60_000L;
+
     // Created in @Activate and shut down in @Deactivate so a bundle refresh never leaves
     // submissions hitting a terminated pool (which would skip the ignore-pattern test on every
     // event). Instance state, not static, so the lifecycle is bound to the component.
     private ExecutorService ignorePatternExecutor;
+    private ExecutorService banActionExecutor;
+    private final AtomicLong lastBanActionDropWarnMs = new AtomicLong(0L);
     private final AtomicLong lastIgnorePatternTimeoutWarnMs = new AtomicLong(0L);
     // Throttles the fail-open ERROR alert emitted when Hazelcast is unavailable (gates an ERROR, not a WARN).
     private final AtomicLong lastHazelcastDownAlertMs = new AtomicLong(0L);
@@ -126,6 +135,17 @@ public class BruteForceTracker implements FailureRecorder {
                 new ThreadPoolExecutor.AbortPolicy());
         exec.allowCoreThreadTimeOut(true);
         this.ignorePatternExecutor = exec;
+        ThreadPoolExecutor actions = new ThreadPoolExecutor(1, 1,
+                30L, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(BAN_ACTION_QUEUE_CAPACITY),
+                r -> {
+                    Thread t = new Thread(r, "bflp-ban-actions");
+                    t.setDaemon(true);
+                    return t;
+                },
+                new ThreadPoolExecutor.AbortPolicy());
+        actions.allowCoreThreadTimeOut(true);
+        this.banActionExecutor = actions;
         reconcileJcrBansOnStartup();
     }
 
@@ -142,6 +162,17 @@ public class BruteForceTracker implements FailureRecorder {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 ignorePatternExecutor.shutdownNow();
+            }
+        }
+        if (banActionExecutor != null) {
+            banActionExecutor.shutdown();
+            try {
+                if (!banActionExecutor.awaitTermination(BAN_ACTION_SHUTDOWN_AWAIT_SEC, TimeUnit.SECONDS)) {
+                    banActionExecutor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                banActionExecutor.shutdownNow();
             }
         }
     }
@@ -365,21 +396,47 @@ public class BruteForceTracker implements FailureRecorder {
     }
 
     private void dispatchOnBan(BanContext ctx) {
-        for (BanAction action : getBanActions()) {
-            try {
-                action.onBan(ctx);
-            } catch (Exception e) {
-                LOGGER.warn("BFLP: BanAction {} failed onBan: {}", action.getName(), e.getMessage());
+        List<BanAction> actions = getBanActions();
+        submitBanActions(ctx, () -> {
+            for (BanAction action : actions) {
+                try {
+                    action.onBan(ctx);
+                } catch (Exception e) {
+                    LOGGER.warn("BFLP: BanAction {} failed onBan: {}", action.getName(), e.getMessage());
+                }
             }
-        }
+        });
     }
 
     private void dispatchOnUnban(BanContext ctx) {
-        for (BanAction action : getBanActions()) {
-            try {
-                action.onUnban(ctx);
-            } catch (Exception e) {
-                LOGGER.warn("BFLP: BanAction {} failed onUnban: {}", action.getName(), e.getMessage());
+        List<BanAction> actions = getBanActions();
+        submitBanActions(ctx, () -> {
+            for (BanAction action : actions) {
+                try {
+                    action.onUnban(ctx);
+                } catch (Exception e) {
+                    LOGGER.warn("BFLP: BanAction {} failed onUnban: {}", action.getName(), e.getMessage());
+                }
+            }
+        });
+    }
+
+    private void submitBanActions(BanContext ctx, Runnable task) {
+        ExecutorService exec = banActionExecutor;
+        if (exec == null) {
+            // Component not activated (unit tests): run in place.
+            task.run();
+            return;
+        }
+        try {
+            exec.execute(task);
+        } catch (RejectedExecutionException e) {
+            long now = System.currentTimeMillis();
+            long last = lastBanActionDropWarnMs.get();
+            if (now - last >= BAN_ACTION_DROP_WARN_THROTTLE_MS && lastBanActionDropWarnMs.compareAndSet(last, now)
+                    && LOGGER.isWarnEnabled()) {
+                LOGGER.warn("BFLP: ban action queue full; actions for {} skipped (the ban state is stored and audited)",
+                        AuditLogger.sanitize(ctx.getIp()));
             }
         }
     }

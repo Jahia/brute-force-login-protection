@@ -33,23 +33,16 @@
         Do NOT "fix" that by adding administrationAccess here; it would make this role
         permission-identical to …-administrator and leave no decoupled role at all.
 
-        SUPPORT-646 (Stage 7 bugfix): j:privilegedAccess="true" is REQUIRED here, matching the
-        role above. Without it, Jahia's org.jahia.services.content.AclListener never adds a user
-        granted this role to the site's "privileged" group (see AclListener.handleAclModifications
-        / the post-ACE-save privileged-membership recompute, both of which gate solely on
-        roleNode.getProperty("j:privilegedAccess")). That group membership is what the admin
-        console shell (/jahia/administration/*) and the GraphQL admin API gate access on before
-        any bruteForceLoginProtectionAdmin-specific check is even reached, which is exactly why a
-        user granted ONLY this role (previously missing this attribute) was denied with
-        GqlAccessDeniedException / HTTP 403 even though bruteForceLoginProtectionAdmin was
-        correctly granted. This was the real root cause of the bug, not the permissions.xml
-        nesting (see permissions.xml, which was also hardened as defense-in-depth).
+        API ACCESS: the module's GraphQL fields are opened to holders of
+        bruteForceLoginProtectionAdmin by the API scope shipped in
+        META-INF/configurations/org.jahia.bundles.api.authorization-brute-force-login-protection.yml.
+        This role carries that permission and nothing else, so it stays out of the privileged group.
     -->
     <brute-force-login-protection-module-only jcr:primaryType="jnt:role"
                                               j:nodeTypes="rep:root"
                                               j:roleGroup="server-role"
                                               j:permissionNames="bruteForceLoginProtectionAdmin"
-                                              j:privilegedAccess="true">
+                                              j:privilegedAccess="false">
         <j:translation_en jcr:primaryType="jnt:translation"
                           jcr:language="en"
                           jcr:title="Brute Force Login Protection administrator (module permission only)"

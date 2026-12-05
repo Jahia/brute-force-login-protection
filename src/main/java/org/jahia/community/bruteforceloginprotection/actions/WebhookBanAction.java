@@ -1,9 +1,11 @@
 package org.jahia.community.bruteforceloginprotection.actions;
 
 import org.apache.commons.lang.StringUtils;
+import org.jahia.community.bruteforceloginprotection.BruteForceLoginProtectionConstants;
 import org.jahia.community.bruteforceloginprotection.core.BanContext;
 import org.jahia.community.bruteforceloginprotection.core.GlobalSettings;
 import org.jahia.community.bruteforceloginprotection.core.IntegrationTestResult;
+import org.jahia.community.bruteforceloginprotection.core.NotificationBudget;
 import org.jahia.community.bruteforceloginprotection.core.SettingsService;
 import org.jahia.community.bruteforceloginprotection.spi.BanAction;
 import org.osgi.service.component.annotations.Activate;
@@ -40,6 +42,9 @@ public class WebhookBanAction implements BanAction {
     private static final int EXECUTOR_POOL_SIZE = 2;
     private static final long SHUTDOWN_AWAIT_SEC = 5L;
     private final AtomicInteger webhookThreadCounter = new AtomicInteger();
+    private final NotificationBudget budget = new NotificationBudget(
+            BruteForceLoginProtectionConstants.MAX_NOTIFICATIONS_PER_WINDOW,
+            BruteForceLoginProtectionConstants.NOTIFICATION_THROTTLE_SECONDS * 1000L);
 
     // Created in @Activate and shut down in @Deactivate so a bundle refresh never leaves
     // submissions hitting a terminated pool.
@@ -97,6 +102,14 @@ public class WebhookBanAction implements BanAction {
         GlobalSettings settings = settingsService.getGlobalSettings();
         String url = settings.getWebhookUrl();
         if (StringUtils.isBlank(url)) {
+            return;
+        }
+        if (!budget.tryAcquire()) {
+            if (budget.shouldReportRefusal()) {
+                LOGGER.warn("BFLP: webhook notification limit of {} per hour reached on this node;"
+                        + " further ban events this hour are enforced and audited without a webhook call",
+                        budget.getMaxPerWindow());
+            }
             return;
         }
         final InetAddress pinned;

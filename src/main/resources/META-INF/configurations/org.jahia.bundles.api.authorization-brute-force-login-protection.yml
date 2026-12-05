@@ -1,0 +1,29 @@
+# default configuration - won't be overridden
+# Opens the module's GraphQL namespace to users who hold bruteForceLoginProtectionAdmin on the
+# repository root (both shipped roles grant it). Each field still checks that permission itself.
+# It auto-applies on the same terms as Jahia's default graphql scope (origin: hosted). A caller
+# from another origin needs a personal API token carrying this scope.
+brute-force-login-protection:
+  description: Brute Force Login Protection GraphQL API
+  metadata:
+    visible: true
+  auto_apply:
+    - origin: hosted
+  constraints:
+    - user_permission: bruteForceLoginProtectionAdmin
+      path: /
+  grants:
+    - api: graphql.Query.bruteForceLoginProtection
+    - api: graphql.Mutation.bruteForceLoginProtection
+    - api: graphql.BruteForceLoginProtectionQuery
+    - api: graphql.BruteForceLoginProtectionMutation
+    - api: graphql.BruteForceLoginProtectionAuditEntry
+    - api: graphql.BruteForceLoginProtectionBanActionInfo
+    - api: graphql.BruteForceLoginProtectionBannedIp
+    - api: graphql.BruteForceLoginProtectionBlocklistStatus
+    - api: graphql.BruteForceLoginProtectionClusterStatus
+    - api: graphql.BruteForceLoginProtectionConfigReadiness
+    - api: graphql.BruteForceLoginProtectionFailureWindow
+    - api: graphql.BruteForceLoginProtectionGlobalSettings
+    - api: graphql.BruteForceLoginProtectionJail
+    - api: graphql.BruteForceLoginProtectionTestResult

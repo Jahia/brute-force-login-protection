@@ -35,6 +35,7 @@ describe('Brute Force Login Protection — permission enforcement', () => {
     /* eslint-disable @typescript-eslint/no-var-requires */
     const getGlobalSettings: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/query/getGlobalSettings.graphql')
     const getBlocklistStatus: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/query/getBlocklistStatus.graphql')
+    const getSystemSitePath: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/query/getSystemSitePath.graphql')
     /* eslint-enable @typescript-eslint/no-var-requires */
 
     const errorsOf = (result: { graphQLErrors?: Array<{ message: string }>; errors?: Array<{ message: string }> }) =>
@@ -117,6 +118,22 @@ describe('Brute Force Login Protection — permission enforcement', () => {
                         .bruteForceLoginProtection.globalSettings,
                 ).to.have.property('activated')
             })
+        })
+
+        // The module-only role is scoped to the module's own GraphQL namespace: the repository
+        // API answers as it does for a user with no role. Root reads the same node (control).
+        it('keeps a user granted ONLY bruteForceLoginProtectionAdmin to the module API', () => {
+            cy.apolloClient({ username: MODULE_ONLY_USER, password: PASSWORD })
+            cy.apollo({ query: getSystemSitePath }).then((result: never) => {
+                const errs = errorsOf(result)
+                const data = (result as { data?: { jcr?: { nodeByPath?: { path: string } } } }).data
+                expect(data?.jcr?.nodeByPath?.path, 'no repository node returned').to.be.undefined
+                expect(errs, 'repository API refused').to.have.length.greaterThan(0)
+            })
+            cy.apolloClient()
+            cy.apollo({ query: getSystemSitePath })
+                .its('data.jcr.nodeByPath.path')
+                .should('eq', '/sites/systemsite')
         })
     })
 

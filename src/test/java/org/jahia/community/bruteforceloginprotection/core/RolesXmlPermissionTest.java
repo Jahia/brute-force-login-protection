@@ -53,4 +53,16 @@ public class RolesXmlPermissionTest {
         Element role = (Element) roleNodes.item(0);
         assertThat(role.getAttribute("j:permissionNames")).isEqualTo("bruteForceLoginProtectionAdmin");
     }
+
+    @Test
+    public void moduleOnlyRoleStaysOutOfThePrivilegedGroup() throws Exception {
+        File rolesXml = new File("src/main/import/roles.xml");
+
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        Document doc = factory.newDocumentBuilder().parse(rolesXml);
+
+        Element role = (Element) doc.getElementsByTagName("brute-force-login-protection-module-only").item(0);
+        assertThat(role.getAttribute("j:privilegedAccess")).isEqualTo("false");
+    }
 }

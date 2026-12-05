@@ -8,6 +8,7 @@ import org.jahia.community.bruteforceloginprotection.core.AuditLogger;
 import org.jahia.community.bruteforceloginprotection.core.BanContext;
 import org.jahia.community.bruteforceloginprotection.core.GlobalSettings;
 import org.jahia.community.bruteforceloginprotection.core.IntegrationTestResult;
+import org.jahia.community.bruteforceloginprotection.core.NotificationBudget;
 import org.jahia.community.bruteforceloginprotection.core.SettingsService;
 import org.jahia.community.bruteforceloginprotection.hazelcast.HazelcastInstanceManager;
 import org.jahia.community.bruteforceloginprotection.spi.BanAction;
@@ -23,6 +24,10 @@ import java.util.concurrent.TimeUnit;
 public class EmailBanAction implements BanAction {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EmailBanAction.class);
+
+    private final NotificationBudget budget = new NotificationBudget(
+            BruteForceLoginProtectionConstants.MAX_NOTIFICATIONS_PER_WINDOW,
+            BruteForceLoginProtectionConstants.NOTIFICATION_THROTTLE_SECONDS * 1000L);
 
     @Reference
     private SettingsService settingsService;
@@ -57,6 +62,14 @@ public class EmailBanAction implements BanAction {
             return;
         }
         if (!throttle(context.getIp())) {
+            return;
+        }
+        if (!budget.tryAcquire()) {
+            if (budget.shouldReportRefusal()) {
+                LOGGER.warn("BFLP: ban notification email limit of {} per hour reached on this node;"
+                        + " further bans this hour are enforced and audited without an email",
+                        budget.getMaxPerWindow());
+            }
             return;
         }
         try {
