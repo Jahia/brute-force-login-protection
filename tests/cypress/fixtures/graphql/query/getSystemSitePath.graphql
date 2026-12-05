@@ -1,0 +1,7 @@
+query getSystemSitePath {
+    jcr(workspace: EDIT) {
+        nodeByPath(path: "/sites/systemsite") {
+            path
+        }
+    }
+}
