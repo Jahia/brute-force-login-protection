@@ -121,16 +121,17 @@ Custom modules just need to publish an OSGi `@Component` implementing `BanAction
 JAVA_HOME=/usr/local/graalvm mvn clean install                # Full build (requires Java 17)
 JAVA_HOME=/usr/local/graalvm mvn clean install sonar:sonar    # Full build + SonarQube scan
 mvn test                                                      # JUnit only (requires Java 17)
-yarn build              # Frontend only
-yarn watch              # Frontend dev watch
+yarn build              # Frontend only (vite build)
+yarn watch              # Frontend dev watch (vite build --watch)
 yarn lint               # ESLint (src/javascript)
 yarn lint:fix           # ESLint with auto-fix
 ```
 
-- Node v22.6.0, Yarn v1.22.21 (classic, `nodeLinker: node-modules`)
+- Node v22.20.0, Yarn 4 through Corepack (`packageManager` in `package.json`, `nodeLinker: node-modules`)
+- Frontend built with Vite and `@jahia/vite-federation-plugin` (`vite.config.ts`); needs app-shell 4.1 (`app-shell=4.1` in `jahia-depends`)
 - **Java 17 required** (compiler `release` 17; overrides the jahia-modules 8.2 Java 11 baseline). Jahia 8.2 runs on Java 17. GraalVM Java 17 at `/usr/local/graalvm/`.
 - SonarQube project key: `org.jahia.community:brute-force-login-protection`
-- Frontend entry: `src/javascript/index.js` → React component under `src/javascript/BruteForceLoginProtection/`, tabbed UI in `BruteForceLoginProtection/tabs/` (`GeneralTab`, `JailsTab`, `BansTab`, `AuditTab`, `IntegrationsTab`)
+- Frontend entry: `src/javascript/init.js` (the `./init` expose) → React component under `src/javascript/BruteForceLoginProtection/`, tabbed UI in `BruteForceLoginProtection/tabs/` (`GeneralTab`, `JailsTab`, `BansTab`, `AuditTab`, `IntegrationsTab`)
 - CSS modules use `bflp_` prefix (e.g. `bflp_alert--success`, `bflp_emptyState`)
 
 ## Tests

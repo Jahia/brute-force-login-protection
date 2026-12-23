@@ -1,11 +1,10 @@
 {
   "name": "@jahia/brute-force-login-protection",
   "version": "3.0.0-SNAPSHOT",
+  "type": "module",
   "scripts": {
-    "build": "yarn webpack",
-    "webpack": "webpack",
-    "build:production": "yarn build --mode=production",
-    "watch": "yarn webpack --watch",
+    "build": "vite build",
+    "watch": "vite build --watch",
     "clean": "rimraf *.log src/main/resources/javascript/apps",
     "clean:all": "yarn clean && rimraf node_modules node",
     "lint:js": "eslint --ext js,jsx src/javascript",
@@ -15,7 +14,6 @@
     "sync-pom": "sync-pom-version --use-yarn"
   },
   "description": "Brute Force Login Protection for Jahia",
-  "main": "index.js",
   "author": "Jahia Customer Support Team <support@jahia.com>",
   "license": "MIT",
   "jahia": {
@@ -26,16 +24,9 @@
   "dependencies": {
     "@apollo/client": "^3.8.2",
     "@jahia/moonstone": "^2.21.1",
-    "@jahia/ui-extender": "^1.1.0",
-    "graphql": "^15.10.3",
-    "i18next": "^21.6.14",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-i18next": "^11.18.6"
+    "graphql": "^15.10.3"
   },
   "resolutions": {
-    "**/cacache/glob": "^14.0.4",
-    "**/cacache/glob/minimatch": "^11.0.5",
     "@babel/plugin-transform-modules-systemjs": "^7.29.4",
     "baseline-browser-mapping": "^2.11.35",
     "browserslist": "^4.29.5",
@@ -46,36 +37,34 @@
     "normalize-package-data": "^7.0.0",
     "postcss": "^8.5.32",
     "postcss-selector-parser": "^7.1.7",
-    "rimraf/glob/minimatch": "^11.0.5",
     "serialize-javascript": "^7.1.3",
     "source-map-js": "^1.2.2",
-    "tar": "^7.5.24",
-    "**/@typescript-eslint/typescript-estree/minimatch": "^11.0.5"
+    "tar": "^7.5.24"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.13",
-    "@babel/plugin-syntax-dynamic-import": "^7.8.3",
-    "@babel/preset-env": "^7.24.4",
-    "@babel/preset-react": "^7.24.1",
-    "@cyclonedx/webpack-plugin": "^5.3.3",
     "@jahia/eslint-config": "2.2.0",
-    "@jahia/webpack-config": "^1.1.0",
-    "babel-loader": "^10.0.0",
-    "clean-webpack-plugin": "^4.0.0",
-    "copy-webpack-plugin": "^14.0.0",
-    "css-loader": "^7.1.5",
+    "@jahia/ui-extender": "2.0.0",
+    "@jahia/vite-federation-plugin": "^0.2.1",
     "eslint": "^8.4.1",
     "eslint-plugin-jest": "^29.17.0",
     "eslint-plugin-react": "^7.32.2",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "file-loader": "^6.2.0",
+    "i18next": "23.16.8",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-i18next": "15.7.4",
     "rimraf": "^6.1.4",
-    "sass": "^1.108.1",
-    "sass-loader": "^17.1.0",
-    "style-loader": "^4.0.0",
+    "rollup-plugin-sbom": "^5.0.4",
+    "sass-embedded": "^1.70.0",
     "sync-pom-version-to-package": "^1.6.1",
-    "webpack": "^5.112.2",
-    "webpack-bundle-analyzer": "^5.4.1",
-    "webpack-cli": "^7.3.1"
-  }
+    "vite": "^8.4.5"
+  },
+  "peerDependencies": {
+    "@jahia/ui-extender": "^2.0.0",
+    "i18next": ">=23.16.8 <27",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0",
+    "react-i18next": ">=15.7.4 <18"
+  },
+  "packageManager": "yarn@4.10.3+sha512.c38cafb5c7bb273f3926d04e55e1d8c9dfa7d9c3ea1f36a4868fa028b9e5f72298f0b7f401ad5eb921749eb012eb1c3bb74bf7503df3ee43fd600d14a018266f"
 }

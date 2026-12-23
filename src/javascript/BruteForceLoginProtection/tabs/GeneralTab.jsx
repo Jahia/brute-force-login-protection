@@ -2,7 +2,7 @@ import React, {useRef, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
 import {Button, Loader} from '@jahia/moonstone';
-import styles from '../BruteForceLoginProtection.scss';
+import styles from '../BruteForceLoginProtection.module.scss';
 import {GET_GLOBAL_SETTINGS, SAVE_GLOBAL_SETTINGS} from '../BruteForceLoginProtection.gql';
 import {StatusAlerts} from './StatusAlerts';
 import {useTransientStatus, validateWhitelist} from './useTransientStatus';

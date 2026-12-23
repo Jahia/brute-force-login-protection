@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useRef} from 'react';
 import {useTranslation} from 'react-i18next';
-import styles from './BruteForceLoginProtection.scss';
+import styles from './BruteForceLoginProtection.module.scss';
 
 /**
  * Accessible confirm dialog (WCAG 2.2 AAA).
