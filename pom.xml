@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.jahia.modules</groupId>
     <artifactId>jahia-modules</artifactId>
-    <version>8.2.3.0</version>
+    <version>8.2.3.11</version>
   </parent>
   <groupId>org.jahia.community</groupId>
   <artifactId>brute-force-login-protection</artifactId>
@@ -19,10 +19,10 @@
     <tag>HEAD</tag>
   </scm>
   <properties>
-    <yarn.arguments>build:production</yarn.arguments>
+    <yarn.arguments>build</yarn.arguments>
     <jahia-module-type>system</jahia-module-type>
     <jahia-deploy-on-site>system</jahia-deploy-on-site>
-    <jahia-depends>default,graphql-dxm-provider,serverSettings</jahia-depends>
+    <jahia-depends>default,graphql-dxm-provider,serverSettings,app-shell=4.1</jahia-depends>
     <import-package>com.hazelcast.core</import-package>
   </properties>
   <dependencies>
@@ -102,32 +102,35 @@
         <artifactId>frontend-maven-plugin</artifactId>
         <version>2.0.2</version>
         <executions>
+          <!-- Corepack runs the Yarn version that the packageManager field of package.json pins (Yarn 4). -->
           <execution>
-            <id>npm install node and yarn</id>
+            <id>install node and corepack</id>
             <phase>generate-resources</phase>
             <goals>
-              <goal>install-node-and-yarn</goal>
+              <goal>install-node-and-corepack</goal>
             </goals>
             <configuration>
               <nodeVersion>v22.20.0</nodeVersion>
-              <yarnVersion>v1.22.21</yarnVersion>
             </configuration>
           </execution>
           <execution>
             <id>yarn install</id>
             <phase>generate-resources</phase>
             <goals>
-              <goal>yarn</goal>
+              <goal>corepack</goal>
             </goals>
+            <configuration>
+              <arguments>yarn install</arguments>
+            </configuration>
           </execution>
           <execution>
             <id>yarn post-install</id>
             <phase>generate-resources</phase>
             <goals>
-              <goal>yarn</goal>
+              <goal>corepack</goal>
             </goals>
             <configuration>
-              <arguments>${yarn.arguments}</arguments>
+              <arguments>yarn ${yarn.arguments}</arguments>
             </configuration>
           </execution>
         </executions>

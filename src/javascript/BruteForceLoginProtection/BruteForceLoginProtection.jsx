@@ -2,7 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
 import {Typography} from '@jahia/moonstone';
-import styles from './BruteForceLoginProtection.scss';
+import styles from './BruteForceLoginProtection.module.scss';
 import {FLUSH, GET_CLUSTER_STATUS} from './BruteForceLoginProtection.gql';
 import {GeneralTab} from './tabs/GeneralTab';
 import {JailsTab} from './tabs/JailsTab';

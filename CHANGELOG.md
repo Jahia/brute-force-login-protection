@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The administration UI is built with Vite and requires app-shell 4.1.** The webpack and Babel build is replaced by Vite and `@jahia/vite-federation-plugin`, and the module now declares `app-shell=4.1` in `Jahia-Depends`. The frontend build uses Yarn 4 through Corepack.
 - **Behaviour change — a failed exemption test now counts the login failure.** `ignore_patterns` is an *exemption* list, so the safe direction on failure is to withhold the exemption, not to grant it. If a pattern times out, the executor is saturated, or the module is being torn down, the failure is counted instead of ignored. The practical consequence: an operator whose pattern is not linear-time may now see genuinely-ignored accounts counted (and eventually banned) rather than silently skipped. The abort is logged at WARN — `BFLP: ignore-pattern '<p>' abandoned (<cause>, budget 50ms); the login failure is COUNTED, not ignored.` — throttled to one line per minute. If you see it, replace the pattern with a linear-time one.
 - **Usernames longer than 256 characters are no longer tested against `ignore_patterns`** and are therefore never exempted. An over-long username is the vehicle for forcing a regex to backtrack; refusing to run the match at all bounds the work an attacker can push onto the match pool. No real account name approaches this length, and truncating instead of rejecting was rejected as unsafe — it could make a pattern match input the operator never wrote.
 
