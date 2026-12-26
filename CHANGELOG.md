@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.1.3-SNAPSHOT] — Unreleased
 
+### Fixed
+
+- **The menu entry of the module has an icon** in the server administration.
+
 ### Security
 
 - **An ignore-pattern that exceeded its match budget silently disabled the counter (JAHIA-SEC-362, [GHSA-7qgr-2hqv-r344](https://github.com/Jahia/brute-force-login-protection/security/advisories/GHSA-7qgr-2hqv-r344), CVSS 4.8 medium).** The username of a failed login is tested against the operator's `ignore_patterns` on a worker thread with a 50 ms budget. When that match timed out, `BruteForceTracker` treated the pattern as **matched** — and "matched" means *this failure is exempt* — so the attempt was not counted, not audited and could never trigger a ban. An unauthenticated attacker who appended a backtracking suffix to every username he tried therefore defeated the module entirely: the harder he attacked, the less was recorded. The same inversion applied when the bounded match executor was saturated (`RejectedExecutionException` returned a completed `MATCHED` future), which a flood of such usernames could cause on its own. Both paths now resolve to **not matched**, so a login failure whose exemption test could not complete is counted like any other.
