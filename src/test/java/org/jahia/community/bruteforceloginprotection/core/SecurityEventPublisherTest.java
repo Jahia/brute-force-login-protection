@@ -118,6 +118,20 @@ public class SecurityEventPublisherTest {
     }
 
     @Test
+    public void keepsTheNewBusWhenTheOldOneLeavesAfterwards() {
+        EventAdmin newBus = org.mockito.Mockito.mock(EventAdmin.class);
+        publisher.bindEventAdmin(newBus);
+        publisher.unbindEventAdmin(eventAdmin);
+
+        publisher.bansCleared(1, true);
+
+        org.mockito.Mockito.verify(newBus).postEvent(org.mockito.ArgumentMatchers.any());
+        publisher.unbindEventAdmin(newBus);
+        publisher.bansCleared(1, true);
+        org.mockito.Mockito.verifyNoMoreInteractions(newBus);
+    }
+
+    @Test
     public void blockedAddressIsDenied() {
         publisher.ipBlocked(IP, BlocklistService.REASON_TOR);
 

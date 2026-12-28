@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 /**
@@ -56,10 +57,7 @@ public class SecurityEventPublisher {
 
     private static final long MILLIS_PER_SECOND = 1000L;
 
-    // OPTIONAL: bans must work even if the event bus is not there.
-    @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC,
-            policyOption = ReferencePolicyOption.GREEDY)
-    private volatile EventAdmin eventAdmin;
+    private final AtomicReference<EventAdmin> eventAdmin = new AtomicReference<>();
 
     private final Supplier<String> currentUser;
 
@@ -69,8 +67,20 @@ public class SecurityEventPublisher {
 
     /** Test constructor with injectable collaborators. */
     SecurityEventPublisher(EventAdmin eventAdmin, Supplier<String> currentUser) {
-        this.eventAdmin = eventAdmin;
+        this.eventAdmin.set(eventAdmin);
         this.currentUser = currentUser;
+    }
+
+    // OPTIONAL: bans must work even if the event bus is not there.
+    @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC,
+            policyOption = ReferencePolicyOption.GREEDY)
+    public void bindEventAdmin(EventAdmin service) {
+        eventAdmin.set(service);
+    }
+
+    /** Clears the service only if it is still this one: OSGi can give the new one before it takes the old one away. */
+    public void unbindEventAdmin(EventAdmin service) {
+        eventAdmin.compareAndSet(service, null);
     }
 
     /** The module banned an address that failed to log in too often. */
@@ -151,7 +161,7 @@ public class SecurityEventPublisher {
     }
 
     private void post(String type, String outcome, Map<String, Object> properties) {
-        EventAdmin admin = eventAdmin;
+        EventAdmin admin = eventAdmin.get();
         if (admin == null) {
             return;
         }

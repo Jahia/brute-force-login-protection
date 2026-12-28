@@ -37,6 +37,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Component(service = {}, immediate = true)
 public final class AuthValveFailureSource extends BaseAuthValve implements FailureSource {
@@ -62,12 +63,21 @@ public final class AuthValveFailureSource extends BaseAuthValve implements Failu
     // OPTIONAL + GREEDY: the pre-existing ban-enforcement path must keep working even if the
     // blocklist component chain (BlocklistService → TorExitNodeFetcher) ever fails to activate;
     // greedy rebinding picks the service up as soon as it appears. invoke() null-checks it.
-    @Reference(cardinality = ReferenceCardinality.OPTIONAL,
-            policyOption = org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY)
-    private volatile BlocklistService blocklistService;
+    private final AtomicReference<BlocklistService> blocklistService = new AtomicReference<>();
 
     public AuthValveFailureSource() {
         super();
+    }
+
+    @Reference(cardinality = ReferenceCardinality.OPTIONAL,
+            policyOption = org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY)
+    public void bindBlocklistService(BlocklistService service) {
+        blocklistService.set(service);
+    }
+
+    /** Clears the service only if it is still this one: OSGi can give the new one before it takes the old one away. */
+    public void unbindBlocklistService(BlocklistService service) {
+        blocklistService.compareAndSet(service, null);
     }
 
     @Reference(service = AuthFailureDetector.class,
@@ -137,10 +147,11 @@ public final class AuthValveFailureSource extends BaseAuthValve implements Failu
         // Proactive blocklist (static CIDRs + Tor exit list). Checked after the ban map so a ban
         // keeps its recidive bookkeeping, but before any downstream auth work. Whitelist
         // precedence is handled inside BlocklistService.
-        if (remoteAddress != null && blocklistService != null) {
-            String blockReason = blocklistService.getBlockReason(remoteAddress);
+        BlocklistService blocklist = blocklistService.get();
+        if (remoteAddress != null && blocklist != null) {
+            String blockReason = blocklist.getBlockReason(remoteAddress);
             if (blockReason != null) {
-                blocklistService.onBlocked(remoteAddress, blockReason);
+                blocklist.onBlocked(remoteAddress, blockReason);
                 request.setAttribute(LoginEngineAuthValveImpl.VALVE_RESULT, LoginEngineAuthValveImpl.BAD_PASSWORD);
                 return;
             }
