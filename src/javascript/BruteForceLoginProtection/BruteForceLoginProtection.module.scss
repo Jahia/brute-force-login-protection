@@ -410,6 +410,11 @@
     font-family: monospace;
 }
 
+// A long username has no space: break it, so that the table stays in its card
+.bflp_detailsCell {
+    overflow-wrap: anywhere;
+}
+
 .bflp_badge {
     display: inline-block;
     padding: 2px 8px;
@@ -503,7 +508,7 @@
     background-color: #f7f9fc;
     border: 1px solid #c4c4c4;
     border-radius: 4px;
-    padding: 16px;
+    padding: 16px !important; // The stylesheets of Jahia remove the padding of a form
     margin-bottom: 16px;
     display: flex;
     flex-direction: column;

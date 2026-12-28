@@ -142,7 +142,7 @@ export const AuditTab = () => {
                                 <td className={styles.bflp_ipCell}>{entry.ip || ''}</td>
                                 <td>{entry.jail || ''}</td>
                                 <td>{entry.source || ''}</td>
-                                <td>{entry.details || ''}</td>
+                                <td className={styles.bflp_detailsCell}>{entry.details || ''}</td>
                             </tr>
                         ))}
                     </tbody>
