@@ -38,7 +38,8 @@
     }
 }
 
-.bflp_description {
+// The doubled class outranks the margin of the Moonstone Typography.
+.bflp_description.bflp_description {
     margin-bottom: 8px;
     color: #3d3d3d; // F-14: was #555 (7.0:1) — darkened to 10.7:1 on white (AAA >=7:1)
 }
