@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Typography} from '@jahia/moonstone';
+import {Button, Header, LayoutContent, Paper, Typography} from '@jahia/moonstone';
 import styles from './BruteForceLoginProtection.module.scss';
 import {FLUSH, GET_CLUSTER_STATUS} from './BruteForceLoginProtection.gql';
 import {GeneralTab} from './tabs/GeneralTab';
@@ -122,20 +122,18 @@ export const BruteForceLoginProtectionAdmin = () => {
     };
 
     return (
-        /* F-01/F-03: region landmark labelled by the admin panel heading */
-        <div
-            aria-labelledby="bflp-region-title"
+        /* F-01/F-03: region landmark with the name of the admin panel */
+        <LayoutContent
+            hasPadding
+            aria-label={t('label.title')}
             className={styles.bflp_container}
+            header={<Header title={t('label.title')}/>}
             role="region"
         >
-            <div className={styles.bflp_header}>
-                <h2 id="bflp-region-title">{t('label.title')}</h2>
-            </div>
-            <div className={styles.bflp_description}>
-                <Typography>{t('label.description')}</Typography>
-            </div>
-
-            <ClusterStatusBar/>
+            <Paper className={styles.bflp_card}>
+                <Typography className={styles.bflp_description}>{t('label.description')}</Typography>
+                <ClusterStatusBar/>
+            </Paper>
 
             {/* F-18: tablist with arrow-key roving-tabindex */}
             <div aria-label={t('label.tabNavigation')} className={styles.bflp_tabs} role="tablist">
@@ -173,8 +171,8 @@ export const BruteForceLoginProtectionAdmin = () => {
             </div>
 
             {/* Flush section */}
-            <div className={styles.bflp_flushSection}>
-                <h3 className={styles.bflp_flushSectionHeading}>{t('flush.title')}</h3>
+            <Paper className={`${styles.bflp_card} ${styles.bflp_flushSection}`}>
+                <h2 className={styles.bflp_flushSectionHeading}>{t('flush.title')}</h2>
                 <Typography>{t('flush.description')}</Typography>
                 {/* F-22/F-25/F-26: pre-rendered live regions */}
                 <StatusAlerts
@@ -182,15 +180,17 @@ export const BruteForceLoginProtectionAdmin = () => {
                     status={flushStatus}
                     successMessage={t('flush.success')}
                 />
-                <button
-                    className={styles.bflp_flushBtn}
-                    disabled={flushing}
+                <Button
+                    className={`${styles.bflp_target} ${styles.bflp_danger}`}
+                    isDisabled={flushing}
                     type="button"
+                    size="big"
+                    variant="outlined"
+                    color="danger"
+                    label={flushing ? t('flush.flushing') : t('flush.button')}
                     onClick={handleFlushRequest}
-                >
-                    {flushing ? t('flush.flushing') : t('flush.button')}
-                </button>
-            </div>
+                />
+            </Paper>
 
             {/* F-19/F-30: accessible confirm dialog */}
             <ConfirmDialog
@@ -199,7 +199,7 @@ export const BruteForceLoginProtectionAdmin = () => {
                 onCancel={handleFlushCancel}
                 onConfirm={handleFlushConfirm}
             />
-        </div>
+        </LayoutContent>
     );
 };
 

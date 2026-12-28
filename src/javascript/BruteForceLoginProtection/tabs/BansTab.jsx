@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader, Typography} from '@jahia/moonstone';
+import {Button, Loader, Paper, Typography} from '@jahia/moonstone';
 import styles from '../BruteForceLoginProtection.module.scss';
 import {BAN_IP, GET_BANNED_IPS, UNBAN_IP} from '../BruteForceLoginProtection.gql';
 import {ConfirmDialog} from '../ConfirmDialog';
@@ -116,7 +116,7 @@ export const BansTab = () => {
 
     return (
         <div className={styles.bflp_tabPanel}>
-            <div className={styles.bflp_subSection}>
+            <Paper className={`${styles.bflp_card} ${styles.bflp_subSection}`}>
                 <h3>{t('bans.banAnIp')}</h3>
                 {/* F-09: fieldset/legend grouping; aria-label on form */}
                 <form
@@ -194,82 +194,86 @@ export const BansTab = () => {
                             isDisabled={banning}
                             label={banning ? t('bans.banning') : t('bans.banButton')}
                             type="submit"
-                            variant="primary"
+                            size="big"
                         />
                     </div>
                 </form>
-            </div>
+            </Paper>
 
-            <div className={styles.bflp_sectionHeader}>
-                <h3>{t('bans.title')}</h3>
-            </div>
-            <Typography className={styles.bflp_description}>{t('bans.description')}</Typography>
-            {/* F-22/F-25/F-26: pre-rendered live regions */}
-            <StatusAlerts status={unbanStatus}/>
-
-            {loading && (
-                <div aria-busy="true" aria-live="polite" className={styles.bflp_loading}>
-                    <Loader size="big"/>
-                    <span className={styles.bflp_sr_only}>{t('label.loading')}</span>
+            <Paper className={`${styles.bflp_card} ${styles.bflp_tabPanel}`}>
+                <div className={styles.bflp_sectionHeader}>
+                    <h3>{t('bans.title')}</h3>
                 </div>
-            )}
+                <Typography className={styles.bflp_description}>{t('bans.description')}</Typography>
+                {/* F-22/F-25/F-26: pre-rendered live regions */}
+                <StatusAlerts status={unbanStatus}/>
 
-            {!loading && bans.length === 0 && (
-                <Typography className={styles.bflp_emptyState}>{t('bans.noBans')}</Typography>
-            )}
+                {loading && (
+                    <div aria-busy="true" aria-live="polite" className={styles.bflp_loading}>
+                        <Loader size="big"/>
+                        <span className={styles.bflp_sr_only}>{t('label.loading')}</span>
+                    </div>
+                )}
 
-            {!loading && bans.length > 0 && (
-                <table className={styles.bflp_table}>
-                    {/* F-11: table caption */}
-                    <caption className={styles.bflp_tableCaption}>{t('bans.tableCaption')}</caption>
-                    <thead>
-                        <tr>
-                            {/* F-12: aria-sort on the bannedAt column (pre-sorted descending) */}
-                            <th scope="col">{t('bans.colIp')}</th>
-                            <th scope="col">{t('bans.colJail')}</th>
-                            <th scope="col">{t('bans.colBanCount')}</th>
-                            <th aria-sort="descending" scope="col">{t('bans.colBannedAt')}</th>
-                            <th scope="col">{t('bans.colBannedUntil')}</th>
-                            <th scope="col">{t('bans.colRemaining')}</th>
-                            <th scope="col">{t('bans.colReason')}</th>
-                            <th scope="col">{t('bans.colSource')}</th>
-                            <th scope="col">{t('bans.colActions')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {bans.map(b => (
-                            <tr key={`${b.ip}@${b.jail || ''}@${b.bannedAt}`}>
-                                <td className={styles.bflp_ipCell}>{b.ip}</td>
-                                <td>{b.jail}</td>
-                                <td>
-                                    {b.banCount > 1 ? (
-                                        <span className={`${styles.bflp_badge} ${styles['bflp_badge--recidive']}`}>
-                                            {t('bans.recidive', {count: b.banCount})}
-                                        </span>
-                                    ) : b.banCount}
-                                </td>
-                                <td>{formatEpoch(b.bannedAt)}</td>
-                                <td>{formatEpoch(b.bannedUntil)}</td>
-                                <td>{formatDuration(b.remainingSeconds)}</td>
-                                <td>{b.reason || ''}</td>
-                                <td>{b.source || ''}</td>
-                                {/* F-21/F-28: >=44x44 touch target */}
-                                <td>
-                                    <button
-                                        aria-label={t('bans.unbanAria', {ip: b.ip})}
-                                        className={styles.bflp_tableActionBtn}
-                                        disabled={unbanning && currentUnban === b.ip}
-                                        type="button"
-                                        onClick={() => handleUnbanRequest(b.ip)}
-                                    >
-                                        {unbanning && currentUnban === b.ip ? t('bans.unbanning') : t('bans.unban')}
-                                    </button>
-                                </td>
+                {!loading && bans.length === 0 && (
+                    <Typography className={styles.bflp_emptyState}>{t('bans.noBans')}</Typography>
+                )}
+
+                {!loading && bans.length > 0 && (
+                    <table className={styles.bflp_table}>
+                        {/* F-11: table caption */}
+                        <caption className={styles.bflp_tableCaption}>{t('bans.tableCaption')}</caption>
+                        <thead>
+                            <tr>
+                                {/* F-12: aria-sort on the bannedAt column (pre-sorted descending) */}
+                                <th scope="col">{t('bans.colIp')}</th>
+                                <th scope="col">{t('bans.colJail')}</th>
+                                <th scope="col">{t('bans.colBanCount')}</th>
+                                <th aria-sort="descending" scope="col">{t('bans.colBannedAt')}</th>
+                                <th scope="col">{t('bans.colBannedUntil')}</th>
+                                <th scope="col">{t('bans.colRemaining')}</th>
+                                <th scope="col">{t('bans.colReason')}</th>
+                                <th scope="col">{t('bans.colSource')}</th>
+                                <th scope="col">{t('bans.colActions')}</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )}
+                        </thead>
+                        <tbody>
+                            {bans.map(b => (
+                                <tr key={`${b.ip}@${b.jail || ''}@${b.bannedAt}`}>
+                                    <td className={styles.bflp_ipCell}>{b.ip}</td>
+                                    <td>{b.jail}</td>
+                                    <td>
+                                        {b.banCount > 1 ? (
+                                            <span className={`${styles.bflp_badge} ${styles['bflp_badge--recidive']}`}>
+                                                {t('bans.recidive', {count: b.banCount})}
+                                            </span>
+                                        ) : b.banCount}
+                                    </td>
+                                    <td>{formatEpoch(b.bannedAt)}</td>
+                                    <td>{formatEpoch(b.bannedUntil)}</td>
+                                    <td>{formatDuration(b.remainingSeconds)}</td>
+                                    <td>{b.reason || ''}</td>
+                                    <td>{b.source || ''}</td>
+                                    {/* F-21/F-28: >=44x44 touch target */}
+                                    <td>
+                                        <Button
+                                            aria-label={t('bans.unbanAria', {ip: b.ip})}
+                                            className={`${styles.bflp_target} ${styles.bflp_danger}`}
+                                            isDisabled={unbanning && currentUnban === b.ip}
+                                            type="button"
+                                            size="big"
+                                            variant="outlined"
+                                            color="danger"
+                                            label={unbanning && currentUnban === b.ip ? t('bans.unbanning') : t('bans.unban')}
+                                            onClick={() => handleUnbanRequest(b.ip)}
+                                        />
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+            </Paper>
 
             {/* F-04: accessible confirm dialog for unban (AAA 3.3.6) */}
             <ConfirmDialog

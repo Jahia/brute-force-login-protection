@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Loader, Typography} from '@jahia/moonstone';
+import {Button, Loader, Paper, Typography} from '@jahia/moonstone';
 import styles from '../BruteForceLoginProtection.module.scss';
 import {CLEAR_AUDIT_LOG, GET_AUDIT_LOG} from '../BruteForceLoginProtection.gql';
 import {ConfirmDialog} from '../ConfirmDialog';
@@ -72,7 +72,7 @@ export const AuditTab = () => {
     const entries = data?.bruteForceLoginProtection?.auditLog || [];
 
     return (
-        <div className={styles.bflp_tabPanel}>
+        <Paper className={`${styles.bflp_card} ${styles.bflp_tabPanel}`}>
             <div className={styles.bflp_sectionHeader}>
                 <h3>{t('audit.title')}</h3>
                 <div className={styles.bflp_inlineActions}>
@@ -88,14 +88,16 @@ export const AuditTab = () => {
                             <option key={n} value={n}>{n}</option>
                         ))}
                     </select>
-                    <button
-                        className={styles.bflp_tableActionBtn}
-                        disabled={clearing}
+                    <Button
+                        className={`${styles.bflp_target} ${styles.bflp_danger}`}
+                        isDisabled={clearing}
                         type="button"
+                        size="big"
+                        variant="outlined"
+                        color="danger"
+                        label={clearing ? t('audit.clearing') : t('audit.clear')}
                         onClick={handleClearRequest}
-                    >
-                        {clearing ? t('audit.clearing') : t('audit.clear')}
-                    </button>
+                    />
                 </div>
             </div>
             <Typography className={styles.bflp_description}>{t('audit.description')}</Typography>
@@ -154,7 +156,7 @@ export const AuditTab = () => {
                 onCancel={handleClearCancel}
                 onConfirm={handleClearConfirm}
             />
-        </div>
+        </Paper>
     );
 };
 
