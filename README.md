@@ -12,6 +12,7 @@ Detects and blocks brute-force login attempts against a Jahia server, in the spi
 - **Built-in actions**: in-process block, email notification (throttled), webhook POST signed with HMAC-SHA256 (`X-BFLP-Signature` header).
 - **Cluster-aware** — state is shared across Jahia nodes via an embedded Hazelcast instance.
 - **Audit log** — every ban, unban, and config change is recorded and visible from the UI.
+- **Security events** — bans, unbans and blocked addresses are posted on the OSGi event bus for a SIEM.
 - **React admin UI** with tabs for General settings, Jails, Bans, Audit log, and Integrations.
 
 ## Prerequisites
@@ -175,6 +176,29 @@ without waiting for the email or the webhook. Each node sends at most 30 ban ema
 calls per hour. The email is also limited to one per IP per hour. Bans past that limit are still
 enforced and written to the audit log, and the node logs one warning per hour when it skips a
 notification.
+
+## Security events for a SIEM
+
+The module posts its bans on the OSGi event bus. If the module
+[Security Event Log](https://github.com/Jahia/security-event-log) is installed, it writes one JSON
+line for each event. If it is not installed, the event bus drops the events, and the bans work as
+before. There is nothing to configure.
+
+The topic is `org/jahia/community/security/audit/` followed by the event type. The category of each
+event is `brute-force`.
+
+| Event type | When | Outcome | Fields |
+|------------|------|---------|--------|
+| `IP_BANNED` | The module or an administrator banned an address. | `success` | `target`, `reason`, `trigger` (`automatic` or `manual`), `jail`, `banCount`, `durationSeconds`, `bannedUntil`. An automatic ban also has `sourceIp` and `failureSource`. A manual ban also has `actor`. |
+| `IP_UNBANNED` | The periodic sweep removed a ban that is over, or an administrator removed a ban. | `success` | `target`, `trigger` (`expired` or `manual`), `jail`. A manual unban also has `actor` and `wasBanned`. |
+| `IP_BANS_CLEARED` | An administrator removed all the bans at once. | `success` or `failure` | `actor`, `clearedBans` |
+| `IP_BLOCKED` | The module refused a request from an address of the blocklist. | `denied` | `target`, `sourceIp`, `reason` (`static-blocklist` or `tor-exit`) |
+
+- Use `bannedUntil` to know when a ban ends. A ban can also end with no `IP_UNBANNED` event, because
+  the shared map of the cluster drops an entry when its time is over.
+- Each node posts `IP_BLOCKED` at most one time per hour for each address.
+- The module does not post each failed login: Security Event Log records them as `LOGIN_FAILURE`.
+- No event holds the username of a failed login, because users sometimes type a password in that field.
 
 ## Extending — adding a new auth-failure detector
 

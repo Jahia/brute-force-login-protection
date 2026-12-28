@@ -46,6 +46,7 @@ public class BruteForceTrackerTest {
     private HazelcastInstanceManager hazelcastManager;
     private HazelcastInstance hazelcast;
     private AuditLogger auditLogger;
+    private SecurityEventPublisher securityEvents;
     private JCRTemplate jcrTemplate;
     private IMap<String, FailureWindow> windowsMap;
     private IMap<String, BannedIp> bansMap;
@@ -60,6 +61,7 @@ public class BruteForceTrackerTest {
         hazelcastManager = mock(HazelcastInstanceManager.class);
         hazelcast = mock(HazelcastInstance.class);
         auditLogger = mock(AuditLogger.class);
+        securityEvents = mock(SecurityEventPublisher.class);
         jcrTemplate = mock(JCRTemplate.class);
         windowsMap = mock(IMap.class);
         bansMap = mock(IMap.class);
@@ -117,6 +119,7 @@ public class BruteForceTrackerTest {
         inject(tracker, "hazelcastManager", hazelcastManager);
         inject(tracker, "settingsService", settingsService);
         inject(tracker, "auditLogger", auditLogger);
+        inject(tracker, "securityEvents", securityEvents);
         inject(tracker, "jcrTemplate", jcrTemplate);
     }
 
@@ -339,6 +342,40 @@ public class BruteForceTrackerTest {
         assertThat(tracker.unbanIp("10.0.0.99")).isTrue();
         assertThat(bansStore).doesNotContainKey("10.0.0.99");
         verify(action).onUnban(any(BanContext.class));
+    }
+
+    @Test
+    public void securityEventsFollowAManualBanAndItsUnban() {
+        when(settingsService.getGlobalSettings()).thenReturn(activeSettings());
+        when(settingsService.getJail(anyString())).thenReturn(loginJail(3, 60L, 60L));
+
+        tracker.banManually("10.0.0.98", "login", 30, "abuse");
+        tracker.unbanIp("10.0.0.98");
+        tracker.unbanIp("10.0.0.97");
+
+        ArgumentCaptor<BannedIp> ban = ArgumentCaptor.forClass(BannedIp.class);
+        verify(securityEvents).ipBannedManually(ban.capture());
+        assertThat(ban.getValue().getIp()).isEqualTo("10.0.0.98");
+        assertThat(ban.getValue().getReason()).isEqualTo("abuse");
+        verify(securityEvents).ipUnbannedManually("10.0.0.98", ban.getValue());
+        verify(securityEvents).ipUnbannedManually("10.0.0.97", null);
+        verify(securityEvents, never()).ipBanned(any());
+    }
+
+    @Test
+    public void securityEventIsPostedForTheBanAndNotForEachFailure() {
+        when(settingsService.getGlobalSettings()).thenReturn(activeSettings());
+        when(settingsService.getJail("login")).thenReturn(loginJail(3, 60L, 60L));
+
+        tracker.recordEvent(failureFor("10.0.0.96"));
+        tracker.recordEvent(failureFor("10.0.0.96"));
+        org.mockito.Mockito.verifyNoInteractions(securityEvents);
+
+        tracker.recordEvent(failureFor("10.0.0.96"));
+
+        ArgumentCaptor<BannedIp> ban = ArgumentCaptor.forClass(BannedIp.class);
+        verify(securityEvents, times(1)).ipBanned(ban.capture());
+        assertThat(ban.getValue().getIp()).isEqualTo("10.0.0.96");
     }
 
     @Test

@@ -48,6 +48,9 @@ public class BlocklistService {
     @Reference
     private AuditLogger auditLogger;
 
+    @Reference
+    private SecurityEventPublisher securityEvents;
+
     private final CidrListCache whitelistCache = new CidrListCache();
     private final CidrListCache blocklistCache = new CidrListCache();
     private final ConcurrentHashMap<String, Long> lastAuditPerIp = new ConcurrentHashMap<>();
@@ -60,10 +63,11 @@ public class BlocklistService {
 
     /** Test constructor with injectable collaborators and clock. */
     BlocklistService(SettingsService settingsService, TorExitNodeFetcher torFetcher,
-                     AuditLogger auditLogger, LongSupplier clock) {
+                     AuditLogger auditLogger, SecurityEventPublisher securityEvents, LongSupplier clock) {
         this.settingsService = settingsService;
         this.torFetcher = torFetcher;
         this.auditLogger = auditLogger;
+        this.securityEvents = securityEvents;
         this.clock = clock;
     }
 
@@ -108,6 +112,7 @@ public class BlocklistService {
                         sanitizedIp, reason);
                 auditLogger.log(AuditLogger.EVENT_BLOCKED, ip, null, reason,
                         "blocked auth attempt (" + reason + ")");
+                securityEvents.ipBlocked(ip, reason);
             } else if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug("BFLP: Blocked auth attempt from blocklisted IP {} ({})", sanitizedIp, reason);
             }

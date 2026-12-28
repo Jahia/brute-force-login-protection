@@ -39,6 +39,7 @@ public class BruteForceTrackerFlushTest {
     private IMap<String, Long> notifMarkersMap;
     private JCRSessionWrapper session;
     private FakeJcrNode bansContainer;
+    private SecurityEventPublisher securityEvents;
 
     @Before
     public void setUp() throws Exception {
@@ -68,6 +69,8 @@ public class BruteForceTrackerFlushTest {
 
         inject("hazelcastManager", hazelcastManager);
         inject("jcrTemplate", jcrTemplate);
+        securityEvents = mock(SecurityEventPublisher.class);
+        inject("securityEvents", securityEvents);
     }
 
     private void inject(String field, Object value) throws Exception {
@@ -80,6 +83,7 @@ public class BruteForceTrackerFlushTest {
     public void flushAllClearsAllThreeHazelcastMapsAndJcrBanMirror() throws Exception {
         bansContainer.asMock().addNode("b-1_2_3_4", NT_BAN);
         bansContainer.asMock().addNode("b-5_6_7_8", NT_BAN);
+        when(bansMap.size()).thenReturn(2);
         assertThat(bansContainer.childCount()).isEqualTo(2);
 
         boolean result = tracker.flushAll();
@@ -89,6 +93,7 @@ public class BruteForceTrackerFlushTest {
         verify(windowsMap).clear();
         verify(notifMarkersMap).clear();
         assertThat(bansContainer.childCount()).isZero();
+        verify(securityEvents).bansCleared(2, true);
     }
 
     @Test
@@ -101,5 +106,15 @@ public class BruteForceTrackerFlushTest {
 
         assertThat(result).isTrue();
         verify(bansMap, org.mockito.Mockito.never()).clear();
+        verify(securityEvents).bansCleared(0, true);
+    }
+
+    @Test
+    public void flushAllReportsAFailureWhenTheBanMirrorStays() throws Exception {
+        when(session.nodeExists(BANS_NODE_PATH)).thenThrow(new javax.jcr.RepositoryException("down"));
+
+        assertThat(tracker.flushAll()).isTrue();
+
+        verify(securityEvents).bansCleared(0, false);
     }
 }

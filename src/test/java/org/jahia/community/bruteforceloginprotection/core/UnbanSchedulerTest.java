@@ -36,6 +36,7 @@ public class UnbanSchedulerTest {
     private HazelcastInstance hazelcast;
     private BruteForceTracker tracker;
     private AuditLogger auditLogger;
+    private SecurityEventPublisher securityEvents;
 
     // In-memory store backing the mocked IMap
     private Map<String, BannedIp> bansStore;
@@ -51,6 +52,7 @@ public class UnbanSchedulerTest {
         hazelcast = mock(HazelcastInstance.class);
         tracker = mock(BruteForceTracker.class);
         auditLogger = mock(AuditLogger.class);
+        securityEvents = mock(SecurityEventPublisher.class);
         bansMap = mock(IMap.class);
         bansStore = new ConcurrentHashMap<>();
 
@@ -68,6 +70,7 @@ public class UnbanSchedulerTest {
         inject(scheduler, "hazelcastManager", hazelcastManager);
         inject(scheduler, "tracker", tracker);
         inject(scheduler, "auditLogger", auditLogger);
+        inject(scheduler, "securityEvents", securityEvents);
     }
 
     private static void inject(Object target, String fieldName, Object value) throws Exception {
@@ -108,6 +111,7 @@ public class UnbanSchedulerTest {
         // Audit log must record the auto-unban
         verify(auditLogger).log(eq(AuditLogger.EVENT_UNBAN), eq("10.0.0.1"),
                 anyString(), anyString(), anyString());
+        verify(securityEvents).banExpired(expired);
         // onUnban action must be called exactly once
         verify(action, times(1)).onUnban(any(BanContext.class));
         // Audit log trim must always run

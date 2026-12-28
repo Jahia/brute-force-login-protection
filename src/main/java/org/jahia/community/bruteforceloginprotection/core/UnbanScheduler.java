@@ -34,6 +34,9 @@ public class UnbanScheduler {
     @Reference
     private AuditLogger auditLogger;
 
+    @Reference
+    private SecurityEventPublisher securityEvents;
+
     private ScheduledExecutorService executor;
 
     @Activate
@@ -82,6 +85,7 @@ public class UnbanScheduler {
                 for (BannedIp b : expired) {
                     tracker.removeBanFromJcr(b.getIp());
                     auditLogger.log(AuditLogger.EVENT_UNBAN, b.getIp(), b.getJailName(), b.getSourceName(), "auto-unban");
+                    securityEvents.banExpired(b);
                     BanContext ctx = BanContext.builder()
                             .ip(b.getIp())
                             .jailName(b.getJailName())

@@ -34,6 +34,9 @@ public class BlocklistServiceTest {
     @Mock
     private AuditLogger auditLogger;
 
+    @Mock
+    private SecurityEventPublisher securityEvents;
+
     private TorExitNodeFetcher torFetcher;
     private BlocklistService service;
     private final AtomicLong clock = new AtomicLong(1_000_000L);
@@ -41,7 +44,7 @@ public class BlocklistServiceTest {
     @Before
     public void setUp() {
         torFetcher = new TorExitNodeFetcher();
-        service = new BlocklistService(settingsService, torFetcher, auditLogger, clock::get);
+        service = new BlocklistService(settingsService, torFetcher, auditLogger, securityEvents, clock::get);
     }
 
     private void settings(boolean activated, String whitelist, String blocklist, boolean torEnabled) {
@@ -141,6 +144,7 @@ public class BlocklistServiceTest {
         clock.addAndGet(30 * 60 * 1000L); // +30 min
         service.onBlocked("203.0.113.42", BlocklistService.REASON_STATIC);
         verify(auditLogger, times(1)).log(any(), any(), any(), any(), any());
+        verify(securityEvents, times(1)).ipBlocked("203.0.113.42", BlocklistService.REASON_STATIC);
     }
 
     @Test

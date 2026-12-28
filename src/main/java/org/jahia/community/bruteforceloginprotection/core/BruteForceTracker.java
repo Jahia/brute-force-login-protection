@@ -105,6 +105,9 @@ public class BruteForceTracker implements FailureRecorder {
     private AuditLogger auditLogger;
 
     @Reference
+    private SecurityEventPublisher securityEvents;
+
+    @Reference
     private JCRTemplate jcrTemplate;
 
     private final List<BanAction> banActions = new CopyOnWriteArrayList<>();
@@ -382,6 +385,7 @@ public class BruteForceTracker implements FailureRecorder {
 
         auditLogger.log(AuditLogger.EVENT_BAN, event.getIp(), jail.getName(), event.getSourceName(),
                 "banCount=" + banned.getBanCount() + " durationSec=" + banSec);
+        securityEvents.ipBanned(banned);
 
         BanContext ctx = BanContext.builder()
                 .ip(banned.getIp())
@@ -475,6 +479,7 @@ public class BruteForceTracker implements FailureRecorder {
         mirrorBanToJcr(banned);
         auditLogger.log(AuditLogger.EVENT_BAN, ip, jail.getName(), SOURCE_MANUAL,
                 "manual ban for " + banSec + "s");
+        securityEvents.ipBannedManually(banned);
         BanContext ctx = BanContext.builder()
                 .ip(ip)
                 .jailName(jail.getName())
@@ -501,6 +506,7 @@ public class BruteForceTracker implements FailureRecorder {
         removeBanFromJcr(ip);
         auditLogger.log(AuditLogger.EVENT_UNBAN, ip, removed != null ? removed.getJailName() : null,
                 SOURCE_MANUAL, "manual unban");
+        securityEvents.ipUnbannedManually(ip, removed);
         if (removed != null) {
             BanContext ctx = BanContext.builder()
                     .ip(removed.getIp())
@@ -518,7 +524,10 @@ public class BruteForceTracker implements FailureRecorder {
 
     public boolean flushAll() {
         HazelcastInstance hz = hazelcastInstance();
+        int clearedBans = 0;
+        boolean mirrorCleared = true;
         if (hz != null) {
+            clearedBans = hz.getMap(MAP_BANS).size();
             hz.getMap(MAP_BANS).clear();
             hz.getMap(MAP_WINDOWS).clear();
             hz.getMap(MAP_NOTIFICATION_MARKERS).clear();
@@ -538,7 +547,9 @@ public class BruteForceTracker implements FailureRecorder {
             });
         } catch (RepositoryException e) {
             LOGGER.error("BFLP: failed clearing ban mirror", e);
+            mirrorCleared = false;
         }
+        securityEvents.bansCleared(clearedBans, mirrorCleared);
         return true;
     }
 
