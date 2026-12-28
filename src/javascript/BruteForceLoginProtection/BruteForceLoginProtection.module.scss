@@ -504,11 +504,11 @@
 }
 
 // Add-jail inline form
-.bflp_addJailForm {
+.bflp_addJailForm.bflp_addJailForm {
     background-color: #f7f9fc;
     border: 1px solid #c4c4c4;
     border-radius: 4px;
-    padding: 16px !important; // The stylesheets of Jahia remove the padding of a form
+    padding: 16px !important; // edit_en.css: form:not(.ck-form) {padding: 0 !important}, which one class does not outrank
     margin-bottom: 16px;
     display: flex;
     flex-direction: column;
