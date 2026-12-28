@@ -199,6 +199,8 @@ event is `brute-force`.
 - Each node posts `IP_BLOCKED` at most one time per hour for each address. While a node already
   follows 20,000 addresses, it posts nothing for a new one.
 - The events of an administrator do not have `sourceIp`.
+- When [Sudo](https://github.com/Jahia/jahia-sudo) lets an administrator act as another account, the
+  `actor` is that account. The event `SUDO_ELEVATION_STARTED` of Sudo gives the real user.
 - The module does not post each failed login: Security Event Log records them as `LOGIN_FAILURE`.
 - No event holds the username of a failed login, because users sometimes type a password in that field.
 
