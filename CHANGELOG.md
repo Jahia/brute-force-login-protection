@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.1.3-SNAPSHOT] — Unreleased
 
+### Added
+
+- **Security events for a SIEM.** Bans, unbans, cleared bans and blocked addresses are posted on the OSGi event bus. The module [Security Event Log](https://github.com/Jahia/security-event-log) writes them to its log when it is installed. There is nothing to configure.
+
 ### Fixed
 
 - **The menu entry of the module has an icon** in the server administration.

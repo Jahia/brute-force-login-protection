@@ -58,7 +58,7 @@ public class AuthValveBlocklistTest {
         valve = new AuthValveFailureSource();
         inject("failureRecorder", failureRecorder);
         inject("settingsService", settingsService);
-        inject("blocklistService", blocklistService);
+        valve.bindBlocklistService(blocklistService);
 
         lenient().when(authContext.getRequest()).thenReturn(request);
         lenient().when(request.getRemoteAddr()).thenReturn("203.0.113.42");

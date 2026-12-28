@@ -29,6 +29,7 @@ Package layout: `hazelcast/`, `spi/`, `core/`, `actions/`, `sources/`, `graphql/
 | `core.RecidiveCalculator` | Computes escalated ban duration from `banCount` and `recidiveFactor`, capped by `maxBanTimeSeconds` |
 | `core.UnbanScheduler` | Periodic task that expires bans and clears stale failure windows |
 | `core.AuditLogger` | Append-only audit trail persisted under `auditLog`, bounded by `audit_log_max_entries` |
+| `core.SecurityEventPublisher` | Posts bans, unbans and blocked addresses on the OSGi event bus (`org/jahia/community/security/audit/*`) for Security Event Log; never throws, never posts a username |
 | `actions.InProcessBlockAction` | Default ban action (priority `0`); writes the ban into the distributed map so the valve enforces it |
 | `actions.EmailBanAction` | Sends a notification (priority `10`); throttled per-IP |
 | `actions.WebhookBanAction` | POSTs JSON to a configured URL (priority `20`); signs the body with HMAC-SHA256 in header `X-BFLP-Signature` |

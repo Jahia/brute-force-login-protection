@@ -10,13 +10,14 @@ on:
     tags-ignore:
       - '**'
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   build:
     name: Build module
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     container:
       image: ghcr.io/jahia/jahia-docker-mvn-cache:17-jdk-noble-mvn-loaded
       credentials:
