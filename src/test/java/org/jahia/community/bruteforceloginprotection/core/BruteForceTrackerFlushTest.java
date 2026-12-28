@@ -106,7 +106,7 @@ public class BruteForceTrackerFlushTest {
 
         assertThat(result).isTrue();
         verify(bansMap, org.mockito.Mockito.never()).clear();
-        verify(securityEvents).bansCleared(0, true);
+        verify(securityEvents).bansCleared(0, false);
     }
 
     @Test

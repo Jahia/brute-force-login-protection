@@ -110,9 +110,10 @@ public class BlocklistService {
             if (shouldAudit(ip, now)) {
                 LOGGER.info("BFLP: Blocked auth attempt from blocklisted IP {} ({}); further hits from this IP are logged at DEBUG for the next hour",
                         sanitizedIp, reason);
+                // Posted before the repository write: this address is silent for an hour if that write fails.
+                securityEvents.ipBlocked(ip, reason);
                 auditLogger.log(AuditLogger.EVENT_BLOCKED, ip, null, reason,
                         "blocked auth attempt (" + reason + ")");
-                securityEvents.ipBlocked(ip, reason);
             } else if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug("BFLP: Blocked auth attempt from blocklisted IP {} ({})", sanitizedIp, reason);
             }

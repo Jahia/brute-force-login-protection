@@ -381,11 +381,12 @@ public class BruteForceTracker implements FailureRecorder {
                     now, now + banSec * 1000L, prevCount + 1, reason);
             bans.put(ip, banned, banSec, TimeUnit.SECONDS);
         }
+        // Posted before the repository writes: the ban is active even if one of them fails.
+        securityEvents.ipBanned(banned);
         mirrorBanToJcr(banned);
 
         auditLogger.log(AuditLogger.EVENT_BAN, event.getIp(), jail.getName(), event.getSourceName(),
                 "banCount=" + banned.getBanCount() + " durationSec=" + banSec);
-        securityEvents.ipBanned(banned);
 
         BanContext ctx = BanContext.builder()
                 .ip(banned.getIp())
@@ -476,10 +477,11 @@ public class BruteForceTracker implements FailureRecorder {
         BannedIp banned = new BannedIp(ip, jail.getName(), SOURCE_MANUAL, now, now + banSec * 1000L,
                 prevCount + 1, StringUtils.defaultIfBlank(reason, "manual ban"));
         bans.put(ip, banned, banSec, TimeUnit.SECONDS);
+        // Posted before the repository writes: the ban is active even if one of them fails.
+        securityEvents.ipBannedManually(banned);
         mirrorBanToJcr(banned);
         auditLogger.log(AuditLogger.EVENT_BAN, ip, jail.getName(), SOURCE_MANUAL,
                 "manual ban for " + banSec + "s");
-        securityEvents.ipBannedManually(banned);
         BanContext ctx = BanContext.builder()
                 .ip(ip)
                 .jailName(jail.getName())
@@ -503,10 +505,12 @@ public class BruteForceTracker implements FailureRecorder {
             IMap<String, BannedIp> bans = hz.getMap(MAP_BANS);
             removed = bans.remove(ip);
         }
-        removeBanFromJcr(ip);
+        boolean mirrorRemoved = removeBanFromJcr(ip);
+        if (removed != null) {
+            securityEvents.ipUnbannedManually(removed, mirrorRemoved);
+        }
         auditLogger.log(AuditLogger.EVENT_UNBAN, ip, removed != null ? removed.getJailName() : null,
                 SOURCE_MANUAL, "manual unban");
-        securityEvents.ipUnbannedManually(ip, removed);
         if (removed != null) {
             BanContext ctx = BanContext.builder()
                     .ip(removed.getIp())
@@ -525,7 +529,8 @@ public class BruteForceTracker implements FailureRecorder {
     public boolean flushAll() {
         HazelcastInstance hz = hazelcastInstance();
         int clearedBans = 0;
-        boolean mirrorCleared = true;
+        // Without the shared map, the bans that the other nodes hold stay active.
+        boolean complete = hz != null;
         if (hz != null) {
             clearedBans = hz.getMap(MAP_BANS).size();
             hz.getMap(MAP_BANS).clear();
@@ -547,9 +552,9 @@ public class BruteForceTracker implements FailureRecorder {
             });
         } catch (RepositoryException e) {
             LOGGER.error("BFLP: failed clearing ban mirror", e);
-            mirrorCleared = false;
+            complete = false;
         }
-        securityEvents.bansCleared(clearedBans, mirrorCleared);
+        securityEvents.bansCleared(clearedBans, complete);
         return true;
     }
 
@@ -789,7 +794,8 @@ public class BruteForceTracker implements FailureRecorder {
         }
     }
 
-    public void removeBanFromJcr(String ip) {
+    /** @return false when the stored copy of the ban can still be there, and come back at the next start */
+    public boolean removeBanFromJcr(String ip) {
         try {
             jcrTemplate.doExecuteWithSystemSessionAsUser(null, Constants.EDIT_WORKSPACE, null, session -> {
                 String name = ipToNodeName(ip);
@@ -800,8 +806,10 @@ public class BruteForceTracker implements FailureRecorder {
                 }
                 return null;
             });
+            return true;
         } catch (RepositoryException e) {
             LOGGER.debug("BFLP: failed to remove ban node for {}", AuditLogger.sanitize(ip));
+            return false;
         }
     }
 

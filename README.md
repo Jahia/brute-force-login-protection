@@ -190,13 +190,15 @@ event is `brute-force`.
 | Event type | When | Outcome | Fields |
 |------------|------|---------|--------|
 | `IP_BANNED` | The module or an administrator banned an address. | `success` | `target`, `reason`, `trigger` (`automatic` or `manual`), `jail`, `banCount`, `durationSeconds`, `bannedUntil`. An automatic ban also has `sourceIp` and `failureSource`. A manual ban also has `actor`. |
-| `IP_UNBANNED` | The periodic sweep removed a ban that is over, or an administrator removed a ban. | `success` | `target`, `trigger` (`expired` or `manual`), `jail`. A manual unban also has `actor` and `wasBanned`. |
-| `IP_BANS_CLEARED` | An administrator removed all the bans at once. | `success` or `failure` | `actor`, `clearedBans` |
+| `IP_UNBANNED` | An administrator removed an active ban, or the periodic sweep removed a ban that is over. | `success`, or `failure` when the stored copy of the ban stays | `target`, `trigger` (`manual` or `expired`), `jail`. A manual unban also has `actor`. |
+| `IP_BANS_CLEARED` | An administrator removed all the bans at once. | `success`, or `failure` when some bans can stay | `actor`, `clearedBans` |
 | `IP_BLOCKED` | The module refused a request from an address of the blocklist. | `denied` | `target`, `sourceIp`, `reason` (`static-blocklist` or `tor-exit`) |
 
-- Use `bannedUntil` to know when a ban ends. A ban can also end with no `IP_UNBANNED` event, because
-  the shared map of the cluster drops an entry when its time is over.
-- Each node posts `IP_BLOCKED` at most one time per hour for each address.
+- Use `bannedUntil` to know when a ban ends. Most bans end with no `IP_UNBANNED` event, because the
+  shared map of the cluster drops an entry when its time is over.
+- Each node posts `IP_BLOCKED` at most one time per hour for each address. While a node already
+  follows 20,000 addresses, it posts nothing for a new one.
+- The events of an administrator do not have `sourceIp`.
 - The module does not post each failed login: Security Event Log records them as `LOGIN_FAILURE`.
 - No event holds the username of a failed login, because users sometimes type a password in that field.
 

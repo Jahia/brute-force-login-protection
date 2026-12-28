@@ -82,10 +82,11 @@ public class UnbanScheduler {
                         expired.add(b);
                     }
                 }
+                // Posted before the repository writes: a failure must not leave out the other bans.
+                expired.forEach(securityEvents::banExpired);
                 for (BannedIp b : expired) {
                     tracker.removeBanFromJcr(b.getIp());
                     auditLogger.log(AuditLogger.EVENT_UNBAN, b.getIp(), b.getJailName(), b.getSourceName(), "auto-unban");
-                    securityEvents.banExpired(b);
                     BanContext ctx = BanContext.builder()
                             .ip(b.getIp())
                             .jailName(b.getJailName())

@@ -249,4 +249,18 @@ public class UnbanSchedulerTest {
         verify(tracker, never()).removeBanFromJcr(anyString());
         verify(auditLogger).trimAuditLog();
     }
+
+    @Test
+    public void everyExpiredBanIsPostedEvenWhenTheRepositoryFails() {
+        BannedIp first = expiredBan("10.0.0.11");
+        BannedIp second = expiredBan("10.0.0.12");
+        bansStore.put("10.0.0.11", first);
+        bansStore.put("10.0.0.12", second);
+        when(tracker.removeBanFromJcr(anyString())).thenThrow(new IllegalStateException("repository closed"));
+
+        scheduler.sweep();
+
+        verify(securityEvents).banExpired(first);
+        verify(securityEvents).banExpired(second);
+    }
 }

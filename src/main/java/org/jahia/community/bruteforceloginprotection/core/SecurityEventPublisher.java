@@ -103,18 +103,15 @@ public class SecurityEventPublisher {
     /**
      * An administrator removed the ban of an address.
      *
-     * @param ban the ban that was active, or null when the address had none
+     * @param complete false when the stored copy of the ban stays, and can come back at the next start
      */
-    public void ipUnbannedManually(String ip, BannedIp ban) {
+    public void ipUnbannedManually(BannedIp ban, boolean complete) {
         Map<String, Object> properties = new HashMap<>();
         put(properties, ACTOR, administrator());
-        put(properties, TARGET, ip);
+        put(properties, TARGET, ban.getIp());
         put(properties, TRIGGER, TRIGGER_MANUAL);
-        properties.put("wasBanned", ban != null);
-        if (ban != null) {
-            put(properties, JAIL, ban.getJailName());
-        }
-        post(IP_UNBANNED, OUTCOME_SUCCESS, properties);
+        put(properties, JAIL, ban.getJailName());
+        post(IP_UNBANNED, complete ? OUTCOME_SUCCESS : OUTCOME_FAILURE, properties);
     }
 
     /** An administrator removed every ban and every failure count at once. */

@@ -37,6 +37,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class BruteForceTrackerTest {
@@ -357,8 +358,9 @@ public class BruteForceTrackerTest {
         verify(securityEvents).ipBannedManually(ban.capture());
         assertThat(ban.getValue().getIp()).isEqualTo("10.0.0.98");
         assertThat(ban.getValue().getReason()).isEqualTo("abuse");
-        verify(securityEvents).ipUnbannedManually("10.0.0.98", ban.getValue());
-        verify(securityEvents).ipUnbannedManually("10.0.0.97", null);
+        // The second address had no ban: nothing changed, so there is no event.
+        verify(securityEvents).ipUnbannedManually(ban.getValue(), true);
+        verifyNoMoreInteractions(securityEvents);
         verify(securityEvents, never()).ipBanned(any());
     }
 

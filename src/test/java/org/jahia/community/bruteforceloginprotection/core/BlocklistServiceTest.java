@@ -20,6 +20,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
 
 /**
  * Unit tests for {@link BlocklistService}: block-decision precedence
@@ -215,5 +216,15 @@ public class BlocklistServiceTest {
         settings(true, "", "", false);
         assertThat(service.getStaticEntryCount()).isZero();
         verify(auditLogger, never()).log(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    public void blockedAddressIsPostedEvenWhenTheAuditLogFails() {
+        doThrow(new IllegalStateException("repository closed")).when(auditLogger)
+                .log(anyString(), anyString(), any(), anyString(), anyString());
+
+        service.onBlocked("203.0.113.43", BlocklistService.REASON_STATIC);
+
+        verify(securityEvents).ipBlocked("203.0.113.43", BlocklistService.REASON_STATIC);
     }
 }

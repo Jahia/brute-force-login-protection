@@ -89,23 +89,21 @@ public class SecurityEventPublisherTest {
 
     @Test
     public void manualUnbanNamesTheAdministratorAndTheJail() {
-        publisher.ipUnbannedManually(IP, ban("auth-valve", "r"));
+        publisher.ipUnbannedManually(ban("auth-valve", "r"), true);
 
         Event event = posted();
         assertThat(event.getTopic()).isEqualTo(TOPIC + "IP_UNBANNED");
         assertThat(event.getProperty("actor")).isEqualTo("root");
         assertThat(event.getProperty("trigger")).isEqualTo("manual");
-        assertThat(event.getProperty("wasBanned")).isEqualTo(true);
+        assertThat(event.getProperty("outcome")).isEqualTo("success");
         assertThat(event.getProperty("jail")).isEqualTo("login");
     }
 
     @Test
-    public void manualUnbanOfAnAddressWithNoActiveBanSaysSo() {
-        publisher.ipUnbannedManually(IP, null);
+    public void manualUnbanThatCanComeBackIsAFailure() {
+        publisher.ipUnbannedManually(ban("auth-valve", "r"), false);
 
-        Event event = posted();
-        assertThat(event.getProperty("wasBanned")).isEqualTo(false);
-        assertThat(event.containsProperty("jail")).isFalse();
+        assertThat(posted().getProperty("outcome")).isEqualTo("failure");
     }
 
     @Test
@@ -160,7 +158,7 @@ public class SecurityEventPublisherTest {
             throw new IllegalStateException("no session factory");
         });
 
-        publisher.ipUnbannedManually(IP, null);
+        publisher.ipUnbannedManually(ban("auth-valve", "r"), true);
 
         assertThat(posted().containsProperty("actor")).isFalse();
     }
