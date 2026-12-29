@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader} from '@jahia/moonstone';
+import {Button, Loader, Paper} from '@jahia/moonstone';
 import styles from '../BruteForceLoginProtection.module.scss';
 import {GET_BLOCKLIST_STATUS, GET_GLOBAL_SETTINGS, REFRESH_TOR_BLOCKLIST, SAVE_GLOBAL_SETTINGS} from '../BruteForceLoginProtection.gql';
 import {StatusAlerts} from './StatusAlerts';
@@ -107,83 +107,85 @@ export const BlocklistTab = () => {
 
     return (
         <div className={styles.bflp_tabPanel}>
-            <form aria-label={t('blocklist.formLabel')} onSubmit={handleSubmit}>
-                <div className={styles.bflp_subSection}>
-                    <h3>{t('blocklist.staticTitle')}</h3>
-                    <div className={styles.bflp_fieldGroup}>
-                        <label className={styles.bflp_label} htmlFor="bflp-blk-static">{t('blocklist.staticLabel')}</label>
-                        <textarea
-                            aria-describedby="bflp-blk-static-hint"
-                            autoComplete="off"
-                            className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
-                            id="bflp-blk-static"
-                            rows={6}
-                            spellCheck="false"
-                            value={form.blocklistIps}
-                            onChange={e => setForm(prev => ({...prev, blocklistIps: e.target.value}))}
-                        />
-                        <p className={styles.bflp_hint} id="bflp-blk-static-hint">{t('blocklist.staticHint')}</p>
-                    </div>
-                </div>
-
-                <div className={styles.bflp_subSection}>
-                    <h3>{t('blocklist.torTitle')}</h3>
-                    <div className={styles.bflp_fieldGroup}>
-                        <span className={styles.bflp_label} id="bflp-blk-tor-enabled-label">{t('blocklist.torEnabled')}</span>
-                        <p className={styles.bflp_hint} id="bflp-blk-tor-enabled-hint">{t('blocklist.torEnabledHint')}</p>
-                        <label className={styles.bflp_toggle}>
-                            <input
-                                aria-describedby="bflp-blk-tor-enabled-hint"
-                                aria-labelledby="bflp-blk-tor-enabled-label"
-                                checked={form.torBlocklistEnabled}
-                                type="checkbox"
-                                onChange={e => setForm(prev => ({...prev, torBlocklistEnabled: e.target.checked}))}
+            <Paper className={styles.bflp_card}>
+                <form aria-label={t('blocklist.formLabel')} onSubmit={handleSubmit}>
+                    <div className={styles.bflp_subSection}>
+                        <h3>{t('blocklist.staticTitle')}</h3>
+                        <div className={styles.bflp_fieldGroup}>
+                            <label className={styles.bflp_label} htmlFor="bflp-blk-static">{t('blocklist.staticLabel')}</label>
+                            <textarea
+                                aria-describedby="bflp-blk-static-hint"
+                                autoComplete="off"
+                                className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
+                                id="bflp-blk-static"
+                                rows={6}
+                                spellCheck="false"
+                                value={form.blocklistIps}
+                                onChange={e => setForm(prev => ({...prev, blocklistIps: e.target.value}))}
                             />
-                            <span className={styles.bflp_toggleSlider}/>
-                        </label>
+                            <p className={styles.bflp_hint} id="bflp-blk-static-hint">{t('blocklist.staticHint')}</p>
+                        </div>
                     </div>
-                    <div className={styles.bflp_fieldGroup}>
-                        <label className={styles.bflp_label} htmlFor="bflp-blk-tor-url">{t('blocklist.torUrl')}</label>
-                        <input
-                            aria-describedby="bflp-blk-tor-url-hint"
-                            autoComplete="off"
-                            className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
-                            id="bflp-blk-tor-url"
-                            type="url"
-                            value={form.torBlocklistUrl}
-                            onChange={e => setForm(prev => ({...prev, torBlocklistUrl: e.target.value}))}
-                        />
-                        <p className={styles.bflp_hint} id="bflp-blk-tor-url-hint">{t('blocklist.torUrlHint')}</p>
-                    </div>
-                    <div className={styles.bflp_fieldGroup}>
-                        <label className={styles.bflp_label} htmlFor="bflp-blk-tor-refresh">{t('blocklist.torRefresh')}</label>
-                        <input
-                            aria-describedby="bflp-blk-tor-refresh-hint"
-                            className={styles.bflp_input}
-                            id="bflp-blk-tor-refresh"
-                            max={604800}
-                            min={300}
-                            type="number"
-                            value={form.torBlocklistRefreshSeconds}
-                            onChange={e => setForm(prev => ({...prev, torBlocklistRefreshSeconds: e.target.value}))}
-                        />
-                        <p className={styles.bflp_hint} id="bflp-blk-tor-refresh-hint">{t('blocklist.torRefreshHint')}</p>
-                    </div>
-                </div>
 
-                <div className={styles.bflp_actions}>
-                    <StatusAlerts status={status}/>
-                    <Button
-                        isDisabled={saving}
-                        label={saving ? t('label.saving') : t('label.save')}
-                        type="submit"
-                        variant="primary"
-                    />
-                </div>
-            </form>
+                    <div className={styles.bflp_subSection}>
+                        <h3>{t('blocklist.torTitle')}</h3>
+                        <div className={styles.bflp_fieldGroup}>
+                            <span className={styles.bflp_label} id="bflp-blk-tor-enabled-label">{t('blocklist.torEnabled')}</span>
+                            <p className={styles.bflp_hint} id="bflp-blk-tor-enabled-hint">{t('blocklist.torEnabledHint')}</p>
+                            <label className={styles.bflp_toggle}>
+                                <input
+                                    aria-describedby="bflp-blk-tor-enabled-hint"
+                                    aria-labelledby="bflp-blk-tor-enabled-label"
+                                    checked={form.torBlocklistEnabled}
+                                    type="checkbox"
+                                    onChange={e => setForm(prev => ({...prev, torBlocklistEnabled: e.target.checked}))}
+                                />
+                                <span className={styles.bflp_toggleSlider}/>
+                            </label>
+                        </div>
+                        <div className={styles.bflp_fieldGroup}>
+                            <label className={styles.bflp_label} htmlFor="bflp-blk-tor-url">{t('blocklist.torUrl')}</label>
+                            <input
+                                aria-describedby="bflp-blk-tor-url-hint"
+                                autoComplete="off"
+                                className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
+                                id="bflp-blk-tor-url"
+                                type="url"
+                                value={form.torBlocklistUrl}
+                                onChange={e => setForm(prev => ({...prev, torBlocklistUrl: e.target.value}))}
+                            />
+                            <p className={styles.bflp_hint} id="bflp-blk-tor-url-hint">{t('blocklist.torUrlHint')}</p>
+                        </div>
+                        <div className={styles.bflp_fieldGroup}>
+                            <label className={styles.bflp_label} htmlFor="bflp-blk-tor-refresh">{t('blocklist.torRefresh')}</label>
+                            <input
+                                aria-describedby="bflp-blk-tor-refresh-hint"
+                                className={styles.bflp_input}
+                                id="bflp-blk-tor-refresh"
+                                max={604800}
+                                min={300}
+                                type="number"
+                                value={form.torBlocklistRefreshSeconds}
+                                onChange={e => setForm(prev => ({...prev, torBlocklistRefreshSeconds: e.target.value}))}
+                            />
+                            <p className={styles.bflp_hint} id="bflp-blk-tor-refresh-hint">{t('blocklist.torRefreshHint')}</p>
+                        </div>
+                    </div>
+
+                    <div className={styles.bflp_actions}>
+                        <StatusAlerts status={status}/>
+                        <Button
+                            isDisabled={saving}
+                            label={saving ? t('label.saving') : t('label.save')}
+                            type="submit"
+                            size="big"
+                        />
+                    </div>
+                </form>
+            </Paper>
 
             {/* Live per-node status — read-only, outside the form */}
-            <div className={styles.bflp_subSection}>
+            <Paper className={`${styles.bflp_card} ${styles.bflp_subSection}`}>
                 <h3>{t('blocklist.statusTitle')}</h3>
                 <div aria-atomic="true" aria-live="polite" role="status">
                     {live && (
@@ -213,15 +215,16 @@ export const BlocklistTab = () => {
                     )}
                 </div>
                 <div className={styles.bflp_inlineActions}>
-                    <button
+                    <Button
                         aria-describedby="bflp-blk-fetch-now-hint"
-                        className={styles.bflp_tableActionBtn}
-                        disabled={refreshing}
+                        className={styles.bflp_target}
+                        isDisabled={refreshing}
                         type="button"
+                        size="big"
+                        variant="outlined"
+                        label={refreshing ? t('blocklist.fetching') : t('blocklist.fetchNow')}
                         onClick={handleRefreshNow}
-                    >
-                        {refreshing ? t('blocklist.fetching') : t('blocklist.fetchNow')}
-                    </button>
+                    />
                     <p className={styles.bflp_hint} id="bflp-blk-fetch-now-hint">{t('blocklist.fetchNowHint')}</p>
                 </div>
                 <div aria-atomic="true" aria-live="polite" role="status">
@@ -231,7 +234,7 @@ export const BlocklistTab = () => {
                         </div>
                     )}
                 </div>
-            </div>
+            </Paper>
         </div>
     );
 };

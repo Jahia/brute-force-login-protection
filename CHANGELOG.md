@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Security events for a SIEM.** Bans, unbans, cleared bans and blocked addresses are posted on the OSGi event bus. The module [Security Event Log](https://github.com/Jahia/security-event-log) writes them to its log when it is installed. There is nothing to configure.
 
+### Changed
+
+- **The administration page has the standard layout of Jahia**: a header with the title, then one card per section. The tabs, the fields and the actions are the same.
+
 ### Fixed
 
 - **The menu entry of the module has an icon** in the server administration.

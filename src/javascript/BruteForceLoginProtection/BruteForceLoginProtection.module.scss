@@ -22,23 +22,25 @@
     padding: 48px;
 }
 
+// The wrapper of LayoutContent wraps its flex column, so the content takes the width of the page.
 .bflp_container {
-    padding: 24px 32px;
-    max-width: 1100px;
+    flex-wrap: nowrap;
+    width: 100%;
 }
 
-.bflp_header {
-    margin-bottom: 8px;
+// The white card that holds a section of the page, on the grey background of the administration.
+.bflp_card {
+    box-sizing: border-box;
+    width: 100%;
 
-    h2 {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin: 0;
+    & + & {
+        margin-top: var(--moon-spacing-medium);
     }
 }
 
-.bflp_description {
-    margin-bottom: 16px;
+// The doubled class outranks the margin of the Moonstone Typography.
+.bflp_description.bflp_description {
+    margin-bottom: 8px;
     color: #3d3d3d; // F-14: was #555 (7.0:1) — darkened to 10.7:1 on white (AAA >=7:1)
 }
 
@@ -50,7 +52,6 @@
     padding: 6px 12px;
     border-radius: 4px;
     font-size: 0.8125rem;
-    margin-bottom: 16px;
     border: 1px solid transparent;
     // SC 1.4.1: left-border stripe provides a non-color cue to distinguish states
     border-left-width: 4px;
@@ -88,7 +89,7 @@
 .bflp_tabs {
     display: flex;
     border-bottom: 1px solid #c4c4c4;
-    margin-bottom: 0;
+    margin-top: var(--moon-spacing-medium);
     gap: 2px;
 }
 
@@ -128,7 +129,7 @@
 }
 
 .bflp_tabPanelWrapper {
-    padding-top: 16px;
+    margin-bottom: var(--moon-spacing-medium);
 
     // Suppress the ring only for programmatic (mouse/script) focus — keyboard
     // users receive the browser-default visible indicator via :focus-visible.
@@ -152,10 +153,11 @@
 }
 
 // F-09: fieldset / legend for form grouping
+// The editor stylesheet of Jahia (edit_en.css) sets the padding, margin and border of every fieldset with !important.
 .bflp_fieldset {
-    border: none;
-    margin: 0;
-    padding: 0;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 .bflp_fieldsetLegend {
@@ -212,10 +214,16 @@
     // SC 1.4.10 reflow: shrink below max-width at 400% zoom instead of overflowing
     width: 100%;
     max-width: 200px;
-    padding: 6px 10px;
+    padding: 6px var(--moon-spacing-small);
     border: 1px solid #767676; // 4.54:1 on white — UI 3:1 ok
-    border-radius: 4px;
+    border-radius: var(--moon-radius_small);
     font-size: 0.875rem;
+
+    // The height of the big fields of Moonstone; a textarea keeps the height of its rows.
+    &:not(textarea) {
+        box-sizing: border-box;
+        height: 32px;
+    }
 
     &:focus {
         outline: 2px solid #0077cc;
@@ -319,10 +327,7 @@
 // F-27: AAA — disable toggle/button transitions for users who prefer reduced motion
 @media (prefers-reduced-motion: reduce) {
     .bflp_toggleSlider,
-    .bflp_toggleSlider::before,
-    .bflp_flushBtn,
-    .bflp_tableActionBtn,
-    .bflp_unbanBtn {
+    .bflp_toggleSlider::before {
         transition: none;
     }
 }
@@ -346,7 +351,6 @@
     flex-direction: column;
     gap: 12px;
     align-items: flex-start;
-    margin-bottom: 24px;
 }
 
 .bflp_inlineActions {
@@ -404,6 +408,11 @@
 
 .bflp_ipCell {
     font-family: monospace;
+}
+
+// A long username has no space: break it, so that the table stays in its card
+.bflp_detailsCell {
+    overflow-wrap: anywhere;
 }
 
 .bflp_badge {
@@ -466,32 +475,11 @@
     color: #444;
 }
 
-// F-21/F-28: table action buttons — min 44x44 CSS px touch target (AAA SC 2.5.5)
-.bflp_tableActionBtn {
+// F-21/F-28: min 44x44 CSS px touch target (AAA SC 2.5.5); the doubled class outranks the height of the Moonstone Button.
+.bflp_target.bflp_target {
+    height: auto;
     min-height: 44px;
     min-width: 44px;
-    padding: 6px 14px;
-    background-color: #fff;
-    border: 1px solid #9a0000; // F-14: darkened border to match text
-    border-radius: 4px;
-    color: #9a0000; // F-14: was #c62828 (5.9:1) — 7.8:1 on white (AAA)
-    font-size: 0.8125rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
-
-    &:hover:not(:disabled) {
-        background-color: #fdecea;
-    }
-
-    &:focus-visible {
-        outline: 2px solid #9a0000;
-        outline-offset: 2px;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
 
     // Add spacing when multiple buttons appear side by side
     & + & {
@@ -499,53 +487,13 @@
     }
 }
 
-// Legacy unban button kept for any remaining usages (maps to tableActionBtn style)
-.bflp_unbanBtn {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 6px 14px;
-    background-color: #fff;
-    border: 1px solid #9a0000;
-    border-radius: 4px;
-    color: #9a0000; // F-14: was #c62828 — 7.8:1 on white (AAA)
-    font-size: 0.8125rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
+// F-14: the red of the Moonstone Button is 3.9:1 on white — 7.8:1 here (AAA)
+.bflp_danger.bflp_danger:not(:disabled) {
+    color: #9a0000;
+    border-color: #9a0000;
 
-    &:hover:not(:disabled) {
+    &:hover {
         background-color: #fdecea;
-    }
-
-    &:focus-visible {
-        outline: 2px solid #9a0000;
-        outline-offset: 2px;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-}
-
-.bflp_rowEditBtn {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 6px 14px;
-    background-color: #fff;
-    border: 1px solid #0077cc;
-    border-radius: 4px;
-    color: #004a80; // 8.0:1 on white — AAA
-    font-size: 0.8125rem;
-    cursor: pointer;
-    margin-right: 6px;
-
-    &:hover:not(:disabled) {
-        background-color: #e8f2fb;
-    }
-
-    &:focus-visible {
-        outline: 2px solid #0077cc;
-        outline-offset: 2px;
     }
 }
 
@@ -556,11 +504,11 @@
 }
 
 // Add-jail inline form
-.bflp_addJailForm {
+.bflp_addJailForm.bflp_addJailForm {
     background-color: #f7f9fc;
     border: 1px solid #c4c4c4;
     border-radius: 4px;
-    padding: 16px;
+    padding: 16px !important; // edit_en.css: form:not(.ck-form) {padding: 0 !important}, which one class does not outrank
     margin-bottom: 16px;
     display: flex;
     flex-direction: column;
@@ -572,40 +520,12 @@
     flex-direction: column;
     gap: 12px;
     align-items: flex-start;
-    padding-top: 24px;
-    border-top: 1px solid #e0e0e0;
-    margin-top: 24px;
 }
 
 .bflp_flushSectionHeading {
     font-size: 1rem;
     font-weight: 600;
     margin: 0;
-}
-
-.bflp_flushBtn {
-    padding: 8px 16px;
-    background-color: #fff;
-    border: 1px solid #7a0000; // F-14: darkened to match text
-    border-radius: 4px;
-    color: #7a0000; // F-14: was #b71c1c (5.6:1) — darkened to 9.8:1 on white (AAA)
-    font-size: 0.875rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
-
-    &:hover:not(:disabled) {
-        background-color: #fdecea;
-    }
-
-    &:focus-visible {
-        outline: 2px solid #7a0000;
-        outline-offset: 2px;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
 }
 
 .bflp_alert {
@@ -671,10 +591,17 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 16px;
-    border: 1px solid #e0e0e0;
-    border-radius: 4px;
-    background-color: #fafafa;
+
+    // Inside a card, a line separates two groups of fields
+    & + div.bflp_subSection {
+        margin-top: var(--moon-spacing-large);
+        border-top: 1px solid #e0e0e0;
+        padding-top: var(--moon-spacing-large);
+    }
+
+    & + .bflp_actions {
+        margin-top: var(--moon-spacing-large);
+    }
 
     h3 {
         font-size: 0.95rem;

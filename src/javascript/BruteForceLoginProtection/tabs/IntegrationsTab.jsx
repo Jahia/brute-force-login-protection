@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader, Typography} from '@jahia/moonstone';
+import {Button, Loader, Paper, Typography} from '@jahia/moonstone';
 import styles from '../BruteForceLoginProtection.module.scss';
 import {GET_BAN_ACTIONS, GET_GLOBAL_SETTINGS, SAVE_GLOBAL_SETTINGS, TEST_EMAIL, TEST_WEBHOOK} from '../BruteForceLoginProtection.gql';
 import {ConfirmDialog} from '../ConfirmDialog';
@@ -155,149 +155,155 @@ export const IntegrationsTab = () => {
 
     return (
         <div className={styles.bflp_tabPanel}>
-            <form aria-label={t('integrations.formLabel')} onSubmit={handleSubmit}>
-                <div className={styles.bflp_subSection}>
-                    <h3>{t('integrations.emailTitle')}</h3>
-                    <div className={styles.bflp_fieldGroup}>
-                        <span className={styles.bflp_label} id="bflp-int-email-label">{t('integrations.emailEnabled')}</span>
-                        <p className={styles.bflp_hint} id="bflp-int-email-enabled-hint">{t('integrations.emailEnabledHint')}</p>
-                        <label className={styles.bflp_toggle}>
+            <Paper className={styles.bflp_card}>
+                <form aria-label={t('integrations.formLabel')} onSubmit={handleSubmit}>
+                    <div className={styles.bflp_subSection}>
+                        <h3>{t('integrations.emailTitle')}</h3>
+                        <div className={styles.bflp_fieldGroup}>
+                            <span className={styles.bflp_label} id="bflp-int-email-label">{t('integrations.emailEnabled')}</span>
+                            <p className={styles.bflp_hint} id="bflp-int-email-enabled-hint">{t('integrations.emailEnabledHint')}</p>
+                            <label className={styles.bflp_toggle}>
+                                <input
+                                aria-describedby="bflp-int-email-enabled-hint"
+                                aria-labelledby="bflp-int-email-label"
+                                checked={form.emailEnabled}
+                                type="checkbox"
+                                onChange={e => setForm(prev => ({...prev, emailEnabled: e.target.checked}))}
+                            />
+                                <span className={styles.bflp_toggleSlider}/>
+                            </label>
+                        </div>
+                        <div className={styles.bflp_fieldGroup}>
+                            <label className={styles.bflp_label} htmlFor="bflp-int-email-recipient">{t('integrations.emailRecipient')}</label>
                             <input
-                            aria-describedby="bflp-int-email-enabled-hint"
-                            aria-labelledby="bflp-int-email-label"
-                            checked={form.emailEnabled}
-                            type="checkbox"
-                            onChange={e => setForm(prev => ({...prev, emailEnabled: e.target.checked}))}
+                            aria-describedby="bflp-int-email-hint"
+                            autoComplete="off"
+                            className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
+                            id="bflp-int-email-recipient"
+                            type="email"
+                            value={form.emailRecipient}
+                            onChange={e => setForm(prev => ({...prev, emailRecipient: e.target.value}))}
                         />
-                            <span className={styles.bflp_toggleSlider}/>
-                        </label>
-                    </div>
-                    <div className={styles.bflp_fieldGroup}>
-                        <label className={styles.bflp_label} htmlFor="bflp-int-email-recipient">{t('integrations.emailRecipient')}</label>
-                        <input
-                        aria-describedby="bflp-int-email-hint"
-                        autoComplete="off"
-                        className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
-                        id="bflp-int-email-recipient"
-                        type="email"
-                        value={form.emailRecipient}
-                        onChange={e => setForm(prev => ({...prev, emailRecipient: e.target.value}))}
-                    />
-                        {/* F-06: hint is now after the input and correctly wired */}
-                        <p className={styles.bflp_hint} id="bflp-int-email-hint">{t('integrations.emailRecipientHint')}</p>
-                    </div>
-                    <div className={styles.bflp_inlineActions}>
-                        <button
-                        aria-describedby="bflp-int-test-email-hint"
-                        className={styles.bflp_tableActionBtn}
-                        disabled={testingEmail}
-                        type="button"
-                        onClick={handleTestEmail}
-                        >
-                            {testingEmail ? t('integrations.testEmailSending') : t('integrations.testEmail')}
-                        </button>
-                        <p className={styles.bflp_hint} id="bflp-int-test-email-hint">{t('integrations.testEmailHint')}</p>
-                    </div>
-                    {/* F-22/F-25/F-26: pre-rendered live region — always present, content conditional */}
-                    <div
-                    aria-atomic="true"
-                    aria-live="polite"
-                    role="status"
-                    >
-                        {emailTestResult && (
-                        <div className={`${styles.bflp_alert} ${emailTestResult.success ? styles['bflp_alert--success'] : styles['bflp_alert--error']}`}>
-                            {emailTestResult.message}
+                            {/* F-06: hint is now after the input and correctly wired */}
+                            <p className={styles.bflp_hint} id="bflp-int-email-hint">{t('integrations.emailRecipientHint')}</p>
                         </div>
-                    )}
-                    </div>
-                </div>
-
-                <div className={styles.bflp_subSection}>
-                    <h3>{t('integrations.webhookTitle')}</h3>
-                    <div className={styles.bflp_fieldGroup}>
-                        <label className={styles.bflp_label} htmlFor="bflp-int-webhook-url">{t('integrations.webhookUrl')}</label>
-                        <input
-                        aria-describedby="bflp-int-webhook-url-hint"
-                        autoComplete="off"
-                        className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
-                        id="bflp-int-webhook-url"
-                        type="url"
-                        value={form.webhookUrl}
-                        onChange={e => setForm(prev => ({...prev, webhookUrl: e.target.value}))}
-                    />
-                        <p className={styles.bflp_hint} id="bflp-int-webhook-url-hint">{t('integrations.webhookUrlHint')}</p>
-                    </div>
-                    <div className={styles.bflp_fieldGroup}>
-                        <label className={styles.bflp_label} htmlFor="bflp-int-webhook-secret">{t('integrations.webhookSecret')}</label>
-                        <input
-                        aria-describedby="bflp-int-webhook-secret-hint"
-                        autoComplete="new-password"
-                        className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
-                        id="bflp-int-webhook-secret"
-                        type="password"
-                        value={form.webhookSecret}
-                        onChange={e => setForm(prev => ({...prev, webhookSecret: e.target.value}))}
-                    />
-                        <p className={styles.bflp_hint} id="bflp-int-webhook-secret-hint">{t('integrations.webhookSecretHint')}</p>
-                        <p
-                        aria-live="polite"
-                        className={`${styles.bflp_secretStatus} ${secretConfigured ? '' : styles['bflp_secretStatus--missing']}`}
-                        >
-                            {secretConfigured ? t('integrations.webhookSecretConfigured') : t('integrations.webhookSecretNotConfigured')}
-                        </p>
-                        {secretConfigured && (
                         <div className={styles.bflp_inlineActions}>
-                            <button
-                                className={styles.bflp_tableActionBtn}
-                                disabled={saving}
+                            <Button
+                                aria-describedby="bflp-int-test-email-hint"
+                                className={styles.bflp_target}
+                                isDisabled={testingEmail}
                                 type="button"
-                                onClick={handleClearSecretRequest}
-                            >
-                                {t('integrations.clearSecret')}
-                            </button>
+                                size="big"
+                                variant="outlined"
+                                label={testingEmail ? t('integrations.testEmailSending') : t('integrations.testEmail')}
+                                onClick={handleTestEmail}
+                            />
+                            <p className={styles.bflp_hint} id="bflp-int-test-email-hint">{t('integrations.testEmailHint')}</p>
                         </div>
-                    )}
-                    </div>
-                    <div className={styles.bflp_inlineActions}>
-                        <button
-                        aria-describedby="bflp-int-test-webhook-hint"
-                        className={styles.bflp_tableActionBtn}
-                        disabled={testingWebhook}
-                        type="button"
-                        onClick={handleTestWebhook}
+                        {/* F-22/F-25/F-26: pre-rendered live region — always present, content conditional */}
+                        <div
+                        aria-atomic="true"
+                        aria-live="polite"
+                        role="status"
                         >
-                            {testingWebhook ? t('integrations.testWebhookSending') : t('integrations.testWebhook')}
-                        </button>
-                        <p className={styles.bflp_hint} id="bflp-int-test-webhook-hint">{t('integrations.testWebhookHint')}</p>
-                    </div>
-                    {/* F-22/F-25/F-26: pre-rendered live region — always present, content conditional */}
-                    <div
-                    aria-atomic="true"
-                    aria-live="polite"
-                    role="status"
-                    >
-                        {webhookTestResult && (
-                        <div className={`${styles.bflp_alert} ${webhookTestResult.success ? styles['bflp_alert--success'] : styles['bflp_alert--error']}`}>
-                            {webhookTestResult.message}
+                            {emailTestResult && (
+                            <div className={`${styles.bflp_alert} ${emailTestResult.success ? styles['bflp_alert--success'] : styles['bflp_alert--error']}`}>
+                                {emailTestResult.message}
+                            </div>
+                        )}
                         </div>
-                    )}
                     </div>
-                </div>
 
-                <div className={styles.bflp_actions}>
-                    {/* F-22/F-25/F-26: pre-rendered live regions */}
-                    <StatusAlerts status={status}/>
-                    <Button
-                    isDisabled={saving}
-                    label={saving ? t('label.saving') : t('label.save')}
-                    type="submit"
-                    variant="primary"
-                />
-                </div>
-            </form>
+                    <div className={styles.bflp_subSection}>
+                        <h3>{t('integrations.webhookTitle')}</h3>
+                        <div className={styles.bflp_fieldGroup}>
+                            <label className={styles.bflp_label} htmlFor="bflp-int-webhook-url">{t('integrations.webhookUrl')}</label>
+                            <input
+                            aria-describedby="bflp-int-webhook-url-hint"
+                            autoComplete="off"
+                            className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
+                            id="bflp-int-webhook-url"
+                            type="url"
+                            value={form.webhookUrl}
+                            onChange={e => setForm(prev => ({...prev, webhookUrl: e.target.value}))}
+                        />
+                            <p className={styles.bflp_hint} id="bflp-int-webhook-url-hint">{t('integrations.webhookUrlHint')}</p>
+                        </div>
+                        <div className={styles.bflp_fieldGroup}>
+                            <label className={styles.bflp_label} htmlFor="bflp-int-webhook-secret">{t('integrations.webhookSecret')}</label>
+                            <input
+                            aria-describedby="bflp-int-webhook-secret-hint"
+                            autoComplete="new-password"
+                            className={`${styles.bflp_input} ${styles['bflp_input--wide']}`}
+                            id="bflp-int-webhook-secret"
+                            type="password"
+                            value={form.webhookSecret}
+                            onChange={e => setForm(prev => ({...prev, webhookSecret: e.target.value}))}
+                        />
+                            <p className={styles.bflp_hint} id="bflp-int-webhook-secret-hint">{t('integrations.webhookSecretHint')}</p>
+                            <p
+                            aria-live="polite"
+                            className={`${styles.bflp_secretStatus} ${secretConfigured ? '' : styles['bflp_secretStatus--missing']}`}
+                            >
+                                {secretConfigured ? t('integrations.webhookSecretConfigured') : t('integrations.webhookSecretNotConfigured')}
+                            </p>
+                            {secretConfigured && (
+                            <div className={styles.bflp_inlineActions}>
+                                <Button
+                                    className={`${styles.bflp_target} ${styles.bflp_danger}`}
+                                    isDisabled={saving}
+                                    type="button"
+                                    size="big"
+                                    variant="outlined"
+                                    color="danger"
+                                    label={t('integrations.clearSecret')}
+                                    onClick={handleClearSecretRequest}
+                                />
+                            </div>
+                        )}
+                        </div>
+                        <div className={styles.bflp_inlineActions}>
+                            <Button
+                                aria-describedby="bflp-int-test-webhook-hint"
+                                className={styles.bflp_target}
+                                isDisabled={testingWebhook}
+                                type="button"
+                                size="big"
+                                variant="outlined"
+                                label={testingWebhook ? t('integrations.testWebhookSending') : t('integrations.testWebhook')}
+                                onClick={handleTestWebhook}
+                            />
+                            <p className={styles.bflp_hint} id="bflp-int-test-webhook-hint">{t('integrations.testWebhookHint')}</p>
+                        </div>
+                        {/* F-22/F-25/F-26: pre-rendered live region — always present, content conditional */}
+                        <div
+                        aria-atomic="true"
+                        aria-live="polite"
+                        role="status"
+                        >
+                            {webhookTestResult && (
+                            <div className={`${styles.bflp_alert} ${webhookTestResult.success ? styles['bflp_alert--success'] : styles['bflp_alert--error']}`}>
+                                {webhookTestResult.message}
+                            </div>
+                        )}
+                        </div>
+                    </div>
+
+                    <div className={styles.bflp_actions}>
+                        {/* F-22/F-25/F-26: pre-rendered live regions */}
+                        <StatusAlerts status={status}/>
+                        <Button
+                        isDisabled={saving}
+                        label={saving ? t('label.saving') : t('label.save')}
+                        type="submit"
+                        size="big"
+                    />
+                    </div>
+                </form>
+            </Paper>
 
             {/* F-02: read-only informational table lives outside the form */}
-            <div className={styles.bflp_subSection}>
+            <Paper className={`${styles.bflp_card} ${styles.bflp_subSection}`}>
                 <h3>{t('integrations.banActionsTitle')}</h3>
                 {actionsLoading && (
                     <div aria-busy="true" aria-live="polite" className={styles.bflp_loading}>
@@ -331,7 +337,7 @@ export const IntegrationsTab = () => {
                         </tbody>
                     </table>
                 )}
-            </div>
+            </Paper>
 
             {/* F-19/F-30: accessible confirm dialog for clear secret */}
             <ConfirmDialog

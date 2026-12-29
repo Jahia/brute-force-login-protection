@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader, Typography} from '@jahia/moonstone';
+import {Button, Loader, Paper, Typography} from '@jahia/moonstone';
 import styles from '../BruteForceLoginProtection.module.scss';
 import {DELETE_JAIL, GET_JAILS, SAVE_JAIL} from '../BruteForceLoginProtection.gql';
 import {ConfirmDialog} from '../ConfirmDialog';
@@ -120,13 +120,13 @@ export const JailsTab = () => {
     const jails = data?.bruteForceLoginProtection?.jails || [];
 
     return (
-        <div className={styles.bflp_tabPanel}>
+        <Paper className={`${styles.bflp_card} ${styles.bflp_tabPanel}`}>
             <div className={styles.bflp_sectionHeader}>
                 <h3>{t('jails.title')}</h3>
                 {!editingForm && (
                     <Button
                         label={t('jails.addJail')}
-                        variant="primary"
+                        size="big"
                         onClick={() => setEditingForm({...EMPTY_FORM})}
                     />
                 )}
@@ -278,12 +278,12 @@ export const JailsTab = () => {
                             isDisabled={saving || !editingForm.name.trim()}
                             label={saving ? t('label.saving') : t('label.save')}
                             type="submit"
-                            variant="primary"
+                            size="big"
                         />
                         <Button
                             isDisabled={saving}
                             label={t('label.cancel')}
-                            variant="default"
+                            size="big"
                             onClick={() => {
                                 setNameError('');
                                 setFieldErrors({});
@@ -325,11 +325,14 @@ export const JailsTab = () => {
                                 {/* F-10: human-readable durations */}
                                 <td>{formatDuration(j.findTimeSeconds)}</td>
                                 <td>{formatDuration(j.banTimeSeconds)}</td>
-                                {/* F-21/F-28: table action buttons >=44x44 via bflp_tableActionBtn */}
+                                {/* F-21/F-28: table action buttons >=44x44 via bflp_target */}
                                 <td>
-                                    <button
-                                        className={styles.bflp_tableActionBtn}
+                                    <Button
+                                        className={styles.bflp_target}
                                         type="button"
+                                        size="big"
+                                        variant="outlined"
+                                        label={t('label.edit')}
                                         onClick={() => setEditingForm({
                                             banTimeSeconds: j.banTimeSeconds,
                                             enabled: j.enabled,
@@ -338,17 +341,17 @@ export const JailsTab = () => {
                                             maxRetry: j.maxRetry,
                                             name: j.name
                                         })}
-                                    >
-                                        {t('label.edit')}
-                                    </button>
-                                    <button
-                                        className={styles.bflp_tableActionBtn}
-                                        disabled={deleting}
+                                    />
+                                    <Button
+                                        className={`${styles.bflp_target} ${styles.bflp_danger}`}
+                                        isDisabled={deleting}
                                         type="button"
+                                        size="big"
+                                        variant="outlined"
+                                        color="danger"
+                                        label={t('label.delete')}
                                         onClick={() => handleDeleteRequest(j.name)}
-                                    >
-                                        {t('label.delete')}
-                                    </button>
+                                    />
                                 </td>
                             </tr>
                         ))}
@@ -363,7 +366,7 @@ export const JailsTab = () => {
                 onCancel={handleDeleteCancel}
                 onConfirm={handleDeleteConfirm}
             />
-        </div>
+        </Paper>
     );
 };
 
