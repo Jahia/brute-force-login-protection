@@ -3,6 +3,7 @@
     "menu_entry": "Brute force login protection",
     "title": "Brute Force Login Protection",
     "description": "Protect your Jahia server from brute-force login attacks by automatically banning IP addresses after a configurable number of failed login attempts.",
+    "tabNavigation": "Brute force login protection sections",
     "loading": "Loading, please wait.",
     "save": "Save",
     "saving": "Saving…",
@@ -24,7 +25,9 @@
   },
   "cluster": {
     "healthy": "Cluster: {{count}} node(s) · Hazelcast running",
-    "degraded": "Single-node fallback (Hazelcast unavailable)"
+    "degraded": "Single-node fallback (Hazelcast unavailable)",
+    "checking": "Checking the cluster status…",
+    "unknown": "The cluster status is not available."
   },
   "tab": {
     "general": "General",
@@ -40,6 +43,7 @@
     "whitelistIps": "Whitelisted CIDRs",
     "whitelistIpsHint": "Comma-separated IPv4 or IPv6 CIDRs (e.g. 127.0.0.1/32, 192.168.0.0/24, ::1/128, 2001:db8::/32).",
     "whitelistIpsInvalid": "Whitelist contains invalid CIDR entries. Expected format: a.b.c.d/n or ipv6/n.",
+    "whitelistIpsInvalidEntry": "\"{{entry}}\" is not a valid CIDR. Expected format: a.b.c.d/n or ipv6/n.",
     "ignorePatterns": "Ignore patterns (one regex per line)",
     "ignorePatternsHint": "Regular expressions applied to log lines / failure messages. Matching events are ignored, mirroring fail2ban's ignoreregex.",
     "ignorePaths": "Ignore request paths (one per line)",
@@ -76,8 +80,14 @@
     "nameRequired": "A jail name is required.",
     "enabled": "Enabled",
     "maxRetry": "Max retry",
+    "maxRetryHint": "Number of failed logins that triggers a ban.",
+    "maxRetryInvalid": "Max retry must be a whole number, 1 or more.",
     "findTimeSeconds": "Find time (seconds)",
+    "findTimeSecondsHint": "Period in which the failed logins are counted.",
+    "findTimeSecondsInvalid": "Find time must be a whole number of seconds, 1 or more.",
     "banTimeSeconds": "Ban time (seconds)",
+    "banTimeSecondsHint": "Duration of the first ban. Repeat bans can last longer.",
+    "banTimeSecondsInvalid": "Ban time must be a whole number of seconds, 1 or more.",
     "confirmDelete": "Delete jail \"{{name}}\"? This cannot be undone."
   },
   "bans": {
@@ -106,7 +116,10 @@
     "reason": "Reason (optional)",
     "banButton": "Ban IP",
     "banning": "Banning…",
-    "ipRequired": "An IP address is required."
+    "ipRequired": "An IP address is required.",
+    "ipInvalid": "Enter a valid IPv4 or IPv6 address.",
+    "durationInvalid": "The duration must be a whole number of seconds, 1 or more.",
+    "unbanConfirm": "Unban IP {{ip}}?"
   },
   "audit": {
     "title": "Audit log",
@@ -126,8 +139,10 @@
   },
   "integrations": {
     "title": "Integrations",
+    "formLabel": "Notification settings",
     "emailTitle": "Email notifications",
     "emailEnabled": "Send email on ban",
+    "emailEnabledHint": "Sends an email to the address below when an IP address is banned.",
     "emailRecipient": "Recipient email address",
     "emailRecipientHint": "Address that receives ban notifications. Notifications are throttled per-IP to avoid mail floods.",
     "webhookTitle": "Webhook",
