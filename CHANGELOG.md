@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The page no longer shows text keys** such as `jails.maxRetryHint`: the help texts, the error messages and the confirmation of an unban are there.
 - **The menu entry of the module has an icon** in the server administration.
 
 ### Security
